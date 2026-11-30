@@ -21,7 +21,6 @@ namespace CardStock.Players
 
         public override void Explore(List<string> allData)
         {
-
             completed = new int[numChoices];
 
             for (int i = 0; i < numPlayers; i++)
@@ -37,12 +36,7 @@ namespace CardStock.Players
                 determinizations[det] = perspective.GetPrivateGame();
             }
 
-            int times = dc.exp.numTests;
-
-            Interlocked.Add(ref choicesTotal, numChoices);
-            Interlocked.Add(ref explored, times);
-
-            for (int i = 0; i < times; i++)
+            for (int i = 0; i < dc.exp.numTests; i++)
             {
                 int det = i / numChoices % dc.exp.numSamples;
                 int move = i % numChoices;

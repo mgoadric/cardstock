@@ -16,6 +16,12 @@ public class DataCollectorManager
         }
     }
 
+    private void CSVOutput(string file, params object[] values)
+    {
+        dataFiles[file].WriteLine(string.Join(",", values));
+    }
+
+
     public void Write()
     {
         string ai = exp.PlayerAbv();
@@ -30,6 +36,11 @@ public class DataCollectorManager
         {
             dataFiles[f] = new(path + f + ".csv");
         }
+
+        CSVOutput("lead", "game", "numPlayers", "ai", "imperfect", "samples", "tests", "run", "move", "recorder", "player", "score", "rank", "rankestimate");
+        CSVOutput("choice", "game", "numPlayers", "ai", "imperfect", "samples", "tests", "run", "move", "player", "choices", "choice", "time");
+        CSVOutput("results", "game", "numPlayers", "ai", "imperfect", "samples", "tests", "run", "player", "score", "rank", "time");
+        CSVOutput("spread", "game", "numPlayers", "ai", "imperfect", "samples", "tests", "run", "pmove", "player", "spread");
 
         foreach (var collector in collectors)
         {

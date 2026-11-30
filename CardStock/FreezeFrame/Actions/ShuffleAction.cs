@@ -33,9 +33,12 @@ namespace CardStock.FreezeFrame.Actions
                 location.Add(c);
             }
         }
+
+#if DEBUGGING
         public override string ToString()
         {
             return "ShuffleAction. Location: " + location.name;
         }
+#endif
     }
 }

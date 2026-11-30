@@ -8,6 +8,7 @@
     <ServerGarbageCollection>true</ServerGarbageCollection>
     <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
     <GarbageCollectorConserveMemory>0</GarbageCollectorConserveMemory>
+    <DefineConstants>$(DefineConstants);$(Flags)</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -25,5 +26,4 @@
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="0" Type="System.Int32" />
     <RuntimeHostConfigurationOption Include="System.GC.RetainVM" Value="true" Type="System.Boolean" />
   </ItemGroup>
-
 </Project>

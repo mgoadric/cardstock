@@ -37,6 +37,11 @@ public class GameThreadPool
 
     public async Task Start()
     {
+        Console.WriteLine("Ensuring Directories...");
+        FileInfo file = new(_path);
+        DirectoryInfo? directoryInfo = file.Directory;
+        directoryInfo?.Create();
+
         Logger.Start();
         Console.WriteLine("Seeding games...");
 
@@ -96,7 +101,10 @@ public class GameThreadPool
         Console.WriteLine("Took " + totalTime + "ms");
         Console.WriteLine("Allocation Count: " + megabytesAllocated + "MB");
         Console.WriteLine("Allocation Rate: " + (megabytesAllocated / (totalTime / 1000)) + "MB/s");
-        Console.WriteLine("Amount of pointers needed: " + GameIterator.itemsTotal);
+        Console.WriteLine("Amount of pointers needed: " + CardLocReference.itemsTotal);
+        Console.WriteLine("Explored " + PIPMCPlayer.explored + " choices");
+        Console.WriteLine("But only saw " + PIPMCPlayer.choicesTotal + " in total");
+        Console.WriteLine("Explored ratio: " + ((double)PIPMCPlayer.explored / PIPMCPlayer.choicesTotal));
     }
 
     private GameIterator CreateGame(int index)

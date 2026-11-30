@@ -39,11 +39,12 @@ namespace CardStock.FreezeFrame
         private readonly string fileJSON;
         private readonly Experiment exp;
 
-        public Logger(string? fileName, Experiment exp)
+        public Logger(string fileName, Experiment exp)
         {
             this.fileName = fileName;
             this.fileJSON = this.fileName + ".json";
             this.exp = exp;
+            Directory.CreateDirectory(fileName);
 
             Queue(() =>
             {

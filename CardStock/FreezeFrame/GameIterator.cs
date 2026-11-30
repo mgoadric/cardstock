@@ -1319,7 +1319,9 @@ namespace CardStock.FreezeFrame
                 {
                     cardList = lst,
                     locIdentifier = CardLocTypes.TOP,
+#if DEBUGGING
                     name = coll.name + "{MAX}"
+#endif
                 };
                 return fancy;
             }
@@ -1353,7 +1355,9 @@ namespace CardStock.FreezeFrame
                 {
                     cardList = lst,
                     locIdentifier = CardLocTypes.TOP,
+#if DEBUGGING
                     name = coll.name + "{MIN}"
+#endif
                 };
                 return fancy;
             }
@@ -1372,7 +1376,9 @@ namespace CardStock.FreezeFrame
                         cardList = loc.cardList,
                         locIdentifier = CardLocTypes.NUMBER,
                         locid = ProcessInt(card.@int()),
+#if DEBUGGING
                         name = loc.name
+#endif
                     };
 
                     return fancy;
@@ -1385,7 +1391,9 @@ namespace CardStock.FreezeFrame
                     {
                         cardList = loc.cardList,
                         locIdentifier = locType, // top or bottom
+#if DEBUGGING
                         name = loc.name
+#endif
                     };
 
                     return fancy;
@@ -1423,8 +1431,6 @@ namespace CardStock.FreezeFrame
             }
             return lst;
         }
-
-        public static long itemsTotal = 0;
 
         private CardLocReference[] ProcessCStorageCollection(RecycleParser.CstoragecollectionContext cstoragecoll)
         {
@@ -1476,7 +1482,6 @@ namespace CardStock.FreezeFrame
                 // every non-empty subset;
                 // 2^n - 1 subset size
                 uint subsetCount = (uint)(1 << cardCount) - 1;
-                itemsTotal += cardCount * (1L << (cardCount - 1));
 
                 var returnList = new CardLocReference[subsetCount];
 
@@ -1496,7 +1501,9 @@ namespace CardStock.FreezeFrame
                     returnList[i - 1] = new CardLocReference()
                     {
                         cardList = new CardCollection(CCType.VIRTUAL, subset),
+#if DEBUGGING
                         name = "{subset " + i + " from " + stor.name + "}"
+#endif
                     };
                 }
 
@@ -1691,7 +1698,9 @@ namespace CardStock.FreezeFrame
                                 returnList.Add(new CardLocReference
                                 {
                                     cardList = c.DeepCopy(),
+#if DEBUGGING
                                     name = "{all runs}" + j
+#endif
                                 });
                             }
                         }
@@ -1711,7 +1720,9 @@ namespace CardStock.FreezeFrame
                             returnList.Add(new CardLocReference
                             {
                                 cardList = c,
+#if DEBUGGING
                                 name = "{all runs}" + j
+#endif
                             });
                         }
 
@@ -1743,7 +1754,9 @@ namespace CardStock.FreezeFrame
                     returnList.Add(new CardLocReference
                     {
                         cardList = c,
+#if DEBUGGING
                         name = "{all runs end}"
+#endif
                     });
                 }
 
@@ -1770,7 +1783,9 @@ namespace CardStock.FreezeFrame
                     ret[i] = new CardLocReference()
                     {
                         cardList = cc,
+#if DEBUGGING
                         name = cc.name,
+#endif
                     };
                     i++;
                 }
@@ -1815,7 +1830,7 @@ namespace CardStock.FreezeFrame
 
         private CardLocReference ProcessLocation(RecycleParser.CstorageContext loc)
         {
-            string name = "";
+            string name = string.Empty;
             if (loc.unionof() is not null)
             {
                 var allLocs = CollectLocations(loc.unionof().cstorage(), loc.unionof().aggcs());
@@ -1823,7 +1838,9 @@ namespace CardStock.FreezeFrame
                 CardCollection temp = new(CCType.VIRTUAL);
                 foreach (var locs in allLocs)
                 {
+#if DEBUGGING
                     name += locs.name + " ";
+#endif
                     foreach (var card in locs.cardList.AllCards())
                     {
                         temp.Add(card);  // TODO Should this check for duplicates???
@@ -1834,7 +1851,9 @@ namespace CardStock.FreezeFrame
                 var fancy = new CardLocReference()
                 {
                     cardList = temp,
+#if DEBUGGING
                     name = name + "{UNION}"
+#endif
                 };
                 return fancy;
             }
@@ -1845,7 +1864,9 @@ namespace CardStock.FreezeFrame
                 Dictionary<Card, int> cardCount = [];
                 foreach (var locs in allLocs)
                 {
+#if DEBUGGING
                     name += locs.name + " ";
+#endif
                     foreach (var card in locs.cardList.AllCards())
                     {
                         if (cardCount.ContainsKey(card))
@@ -1872,7 +1893,9 @@ namespace CardStock.FreezeFrame
                 var fancy = new CardLocReference()
                 {
                     cardList = temp,
+#if DEBUGGING
                     name = name + "{INTERSECTION}"
+#endif
                 };
                 return fancy;
             }
@@ -1883,7 +1906,9 @@ namespace CardStock.FreezeFrame
                 Dictionary<Card, int> cardCount = [];
                 foreach (var locs in allLocs)
                 {
+#if DEBUGGING
                     name += locs.name + " ";
+#endif
                     foreach (var card in locs.cardList.AllCards())
                     {
                         if (cardCount.ContainsKey(card))
@@ -1910,7 +1935,9 @@ namespace CardStock.FreezeFrame
                 var fancy = new CardLocReference()
                 {
                     cardList = temp,
+#if DEBUGGING
                     name = name + "{DISJUNCTION}"
+#endif
                 };
                 return fancy;
             }
@@ -1958,7 +1985,9 @@ namespace CardStock.FreezeFrame
                 var fancy = new CardLocReference()
                 {
                     cardList = temp,
+#if DEBUGGING
                     name = name + "{SEQUENCE OF " + count + "}",
+#endif
                 };
                 return fancy;
             }
@@ -2014,7 +2043,9 @@ namespace CardStock.FreezeFrame
                 var fancy = new CardLocReference()
                 {
                     cardList = best,
+#if DEBUGGING
                     name = name + "{run sequence " + (bottom ? "bottom" : "top") + "}",
+#endif
                 };
                 return fancy;
             }
@@ -2062,7 +2093,9 @@ namespace CardStock.FreezeFrame
                 returnList[count] = new CardLocReference()
                 {
                     cardList = kvp.Value,
+#if DEBUGGING
                     name = "{partition}" + "{part: " + kvp.Key + "}"
+#endif
                 };
                 count++;
             }
@@ -2119,7 +2152,9 @@ namespace CardStock.FreezeFrame
             {
                 cardList = player.cardBins[prefix, name],
                 locIdentifier = CardLocTypes.TOP,
+#if DEBUGGING
                 name = player.name + " " + prefix + " " + name
+#endif
             };
             return fancy;
         }
@@ -2604,7 +2639,9 @@ namespace CardStock.FreezeFrame
                 Debug.WriteLine("Filter: cstorage collection");
                 CardLocReference stor = ProcessLocation(filter.collection().cstorage());
                 stor2 = stor.cardList.AllCards();
+#if DEBUGGING
                 name2 = stor.name;
+#endif
             }
             else if (filter.collection().varc() is not null)
             {
@@ -2615,7 +2652,9 @@ namespace CardStock.FreezeFrame
                 if (stor is CardLocReference stort)
                 {
                     stor2 = stort.cardList.AllCards();
+#if DEBUGGING
                     name2 = stort.name;
+#endif
                 }
                 else if (stor is List<Card> storc)
                 {
@@ -2652,7 +2691,9 @@ namespace CardStock.FreezeFrame
             var fancy = new CardLocReference()
             {
                 cardList = cList,
+#if DEBUGGING
                 name = name2 + "{filter}" + filter.boolean().GetText(),
+#endif
             };
             return fancy;
         }
@@ -3120,7 +3161,13 @@ namespace CardStock.FreezeFrame
             else if (ret is Card c)
             {
                 CardCollection cardl = c.Owner.ShallowCopy();
-                CardLocReference clr = new() { cardList = cardl, name = "manufactured variable" };
+                CardLocReference clr = new()
+                {
+                    cardList = cardl,
+#if DEBUGGING
+                    name = "manufactured variable"
+#endif
+                };
                 clr.SetLocId(c);
                 return clr;
             }
@@ -3134,7 +3181,9 @@ namespace CardStock.FreezeFrame
                 return new CardLocReference()
                 {
                     cardList = cctemp,
+#if DEBUGGING
                     name = "{cardvar}"
+#endif
                 };
             }
             Console.WriteLine("Error, " + card.GetText() + " is not a  card, type is " + ret.GetType());
@@ -3176,7 +3225,9 @@ namespace CardStock.FreezeFrame
                 var fancy = new CardLocReference()
                 {
                     cardList = mycards,
+#if DEBUGGING
                     name = var.GetText() + "WEIRD",
+#endif
                 };
                 return fancy;
             }
