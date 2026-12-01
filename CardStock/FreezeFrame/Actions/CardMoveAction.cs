@@ -16,7 +16,7 @@ namespace CardStock.FreezeFrame.Actions
         public Card cardToMove;
         public bool actualloc;
         public int ownerIndex;
-        public CardMoveAction(CardLocReference start, CardLocReference end, Logger script) : base("move", script)
+        public CardMoveAction(CardLocReference start, CardLocReference end, Logger? script) : base("move", script)
         {
             if (start.cardList.type == CCType.MEMORY)
             {
@@ -39,7 +39,6 @@ namespace CardStock.FreezeFrame.Actions
 
         public override Dictionary<string, object> Execute(bool inChoice = false)
         {
-
             try
             {
                 if (startLocation.Count() != 0)
@@ -52,15 +51,17 @@ namespace CardStock.FreezeFrame.Actions
                         owner = cardToMove.Owner;
                         data["action"] = prefix;
                         data["card"] = cardToMove.ToJSON();
-                        data["origin"] = new Dictionary<string, object> {
+                        data["origin"] = new Dictionary<string, object>
+                        {
                             ["location"] = owner.ToJSON(),
                             ["index"] = owner.IndexOf(cardToMove)
                         };
-                        data["destination"] = new Dictionary<string, object> {
+                        data["destination"] = new Dictionary<string, object>
+                        {
                             ["location"] = endLocation.cardList.ToJSON(),
-                            ["index"] = endLocation.locIdentifier == CardLocTypes.NUMBER ? endLocation.locid : 
+                            ["index"] = endLocation.locIdentifier == CardLocTypes.NUMBER ? endLocation.locid :
                                             endLocation.locIdentifier == CardLocTypes.BOTTOM ? 0 :
-                                            endLocation.cardList.Count 
+                                            endLocation.cardList.Count
                         };
                     }
 
@@ -71,7 +72,8 @@ namespace CardStock.FreezeFrame.Actions
 
                     Debug.WriteLine("Moved Card '" + cardToMove + " to " + endLocation);
 
-                    if (!inChoice) {
+                    if (!inChoice)
+                    {
                         script?.AddToMovementFile(owner, endLocation.cardList);
 
                         // Track here to see if it moved from a visible to invisible location TODO
@@ -89,8 +91,8 @@ namespace CardStock.FreezeFrame.Actions
                                 {
                                     owner.RemoveKnown(cardToMove);
                                 }
-                                else 
-                                {         
+                                else
+                                {
                                     //Console.WriteLine("Clearing out " + startLocation.cardList.name);
                                     owner.ClearKnown();
                                 }
@@ -105,7 +107,7 @@ namespace CardStock.FreezeFrame.Actions
                             }
                         }
                     }
-                
+
                     complete = true;
                     return data;
 

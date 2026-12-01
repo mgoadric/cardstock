@@ -26,4 +26,9 @@ public class GameContext
     {
         return _iterator.script;
     }
+
+    public object GetVariable(string key)
+    {
+        return _iterator.variables.Get(key);
+    }
 }
