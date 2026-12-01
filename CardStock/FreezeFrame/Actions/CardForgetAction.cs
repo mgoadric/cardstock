@@ -8,7 +8,7 @@ namespace CardStock.FreezeFrame.Actions
         private readonly CardLocReference location;
         private readonly CardCollection notforgotten;
 
-        public CardForgetAction(CardLocReference loc, Logger script) : base("forget", script)
+        public CardForgetAction(CardLocReference loc, Logger? script) : base("forget", script)
         {
             if (loc.cardList.type == CCType.MEMORY)
             {

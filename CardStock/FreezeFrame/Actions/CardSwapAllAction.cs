@@ -4,12 +4,12 @@ using CardStock.Evaluation;
 
 namespace CardStock.FreezeFrame.Actions
 {
-        public class CardSwapAllAction : GameAction
+    public class CardSwapAllAction : GameAction
     {
         public CardLocReference startLocation;
         public CardLocReference endLocation;
 
-        public CardSwapAllAction(CardLocReference start, CardLocReference end, Logger script) : base("swapall", script)
+        public CardSwapAllAction(CardLocReference start, CardLocReference end, Logger? script) : base("swapall", script)
         {
             if (start.cardList.type == CCType.MEMORY)
             {
@@ -50,7 +50,7 @@ namespace CardStock.FreezeFrame.Actions
                         data["second"] = endLocation.cardList.ToJSON();
                     }
 
-                    Queue<Card> temp = new();  
+                    Queue<Card> temp = new();
                     foreach (var card in startLocation.cardList.AllCards())
                     {
                         temp.Enqueue(card);
@@ -60,7 +60,8 @@ namespace CardStock.FreezeFrame.Actions
                     {
                         startLocation.cardList.Add(card);
                         card.Owner = startLocation.cardList;
-                        if (!inChoice) {
+                        if (!inChoice)
+                        {
                             script?.AddToMovementFile(endLocation.cardList, startLocation.cardList);
                         }
                     }
@@ -69,14 +70,16 @@ namespace CardStock.FreezeFrame.Actions
                     {
                         endLocation.cardList.Add(card);
                         card.Owner = endLocation.cardList;
-                        if (!inChoice) {
+                        if (!inChoice)
+                        {
                             script?.AddToMovementFile(startLocation.cardList, endLocation.cardList);
                         }
                     }
 
                     Debug.WriteLine("loc Counts " + startLocation.Count() + ", " + endLocation.Count());
 
-                    if (!inChoice) {
+                    if (!inChoice)
+                    {
                         script?.AddToMovementFile(startLocation.cardList, endLocation.cardList);
                         script?.AddToMovementFile(endLocation.cardList, startLocation.cardList);
 
@@ -97,17 +100,20 @@ namespace CardStock.FreezeFrame.Actions
                             if (startLocation.cardList.type == CCType.VISIBLE && (endLocation.cardList.type == CCType.INVISIBLE || endLocation.cardList.type == CCType.HIDDEN))
                             {
                                 //Console.WriteLine("Hiding a card that is known!!! " + startLocation.cardList.name + " -> " + endLocation.cardList.name);
-                                foreach (var card in endLocation.cardList.AllCards()) {
+                                foreach (var card in endLocation.cardList.AllCards())
+                                {
                                     endLocation.cardList.AddKnown(card);
                                 }
                             }
                             if (endLocation.cardList.type == CCType.VISIBLE && (startLocation.cardList.type == CCType.INVISIBLE || startLocation.cardList.type == CCType.HIDDEN))
                             {
                                 //Console.WriteLine("Hiding a card that is known!!! " + startLocation.cardList.name + " -> " + endLocation.cardList.name);
-                                foreach (var card in startLocation.cardList.AllCards()) {
+                                foreach (var card in startLocation.cardList.AllCards())
+                                {
                                     startLocation.cardList.AddKnown(card);
                                 }
-                            }                        }
+                            }
+                        }
                     }
                     Debug.WriteLine("Swapped Cards from'" + startLocation + " to " + endLocation);
 
@@ -138,7 +144,7 @@ namespace CardStock.FreezeFrame.Actions
         {
             if (complete)
             {
-                Queue<Card> temp = new();  
+                Queue<Card> temp = new();
                 foreach (var card in startLocation.cardList.AllCards())
                 {
                     temp.Enqueue(card);

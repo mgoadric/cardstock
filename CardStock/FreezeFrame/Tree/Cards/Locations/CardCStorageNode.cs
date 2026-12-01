@@ -2,10 +2,10 @@ using CardStock.FreezeFrame.Tree.Numbers;
 
 namespace CardStock.FreezeFrame.Tree.Cards.Locations;
 
-public class CardCStorageNode(CardLocNode location, IntNode intNode, CardLocTypes resort) : CardLocNode
+public class CardCStorageNode(CardLocNode location, IntNode? intNode, CardLocTypes resort) : CardLocNode
 {
     private readonly CardLocNode _location = location;
-    private readonly IntNode _int = intNode;
+    private readonly IntNode? _int = intNode;
     private readonly CardLocTypes _resort = resort;
     public CardLocReference CardLoc(GameContext context)
     {

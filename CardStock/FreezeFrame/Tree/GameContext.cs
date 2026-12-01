@@ -31,4 +31,14 @@ public class GameContext
     {
         return _iterator.variables.Get(key);
     }
+
+    public void PutVariable(string key, object value)
+    {
+        _iterator.variables.Put(key, value);
+    }
+
+    public void RemoveVariable(string key)
+    {
+        _iterator.variables.Remove(key);
+    }
 }
