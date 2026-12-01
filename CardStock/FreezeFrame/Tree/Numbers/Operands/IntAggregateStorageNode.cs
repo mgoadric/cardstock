@@ -12,7 +12,7 @@ public class IntAggregateStorageNode : StaticParentNode, IntNode
 
     public int GetInt(GameContext context)
     {
-        var children = GetChildren().Cast<StorageNode<int>>();
+        var children = GetChildren().Cast<IntStorageNode>();
 
         using var enumerator = children.GetEnumerator();
         if (!enumerator.MoveNext())

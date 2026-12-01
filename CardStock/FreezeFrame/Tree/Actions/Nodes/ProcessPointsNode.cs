@@ -1,17 +1,20 @@
 using System.Text;
 using CardStock.CardEngine;
 using CardStock.FreezeFrame.Actions;
+using CardStock.FreezeFrame.Tree.Awards;
 using CardStock.FreezeFrame.Tree.Storage;
 
 namespace CardStock.FreezeFrame.Tree.Actions.Nodes;
 
 public class ProcessPointsNode : ActionSupplierNode
 {
-    private readonly StorageNode<PointMap> _pointStorage;
+    private readonly PointStorageNode _pointStorage;
+    private readonly AwardNode[] _awardNodes;
 
-    public ProcessPointsNode(StorageNode<PointMap> point)
+    public ProcessPointsNode(PointStorageNode point, AwardNode[] awardNodes)
     {
         _pointStorage = point;
+        _awardNodes = awardNodes;
     }
 
     public GameAction GetAction(GameContext context)
@@ -19,33 +22,33 @@ public class ProcessPointsNode : ActionSupplierNode
         return null!;
     }
 
-    private static SetAction<PointMap> _ProcessPoints(GameContext context)
+    private SetAction<PointMap> _ProcessPoints(GameContext context)
     {
-        /// ALL NEEDS TO BE REPLACED WITH A NODE
-        /*List<ValueTuple<string, string, int>> temp = [];
-        var awards = points.awards();
-        foreach (RecycleParser.AwardsContext award in awards)
+        List<ValueTuple<string, string, int>> temp = [];
+        var bin = _pointStorage.GetStorage(context);
+
+        foreach (AwardNode node in _awardNodes)
         {
+            int reward = node.GetReward(context);
+
             StringBuilder key = new();
             StringBuilder value = new();
-            int reward = ProcessInt(award.@int());
-            var iter = award.subaward();
-            foreach (RecycleParser.SubawardContext i in iter)
+
+            foreach (SubAwardNode subAward in node.GetSubAwards())
             {
-                // TODO Is this working properly? I don't think so!
-                var ii = i.str();
-                key.Append(ProcessString(ii[0])).Append(',');
-                value.Append(ProcessString(ii[1])).Append(',');
-                Debug.WriteLine("*** Found ...)" + value);
+                key.Append(subAward.GetKey(context)).Append(", ");
+                value.Append(subAward.GetValue(context)).Append(", ");
             }
+
             --key.Length;
             --value.Length;
             string k = key.ToString();
             string v = value.ToString();
+
             temp.Add(new ValueTuple<string, string, int>(k, v, reward));
         }
+
         var setValue = new PointMap(temp);
-        return new SetAction<PointMap>(bin.Storage, bin.Key, setValue, script);*/
-        return null!;
+        return new SetAction<PointMap>(bin.Storage, bin.Key, setValue, context.Script());
     }
 }
