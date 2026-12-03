@@ -10,7 +10,7 @@ public class ConditionalExecutableNode : ExecutableActionNode
 
     public void Execute(GameContext context)
     {
-        if (_conditional.GetBoolean())
+        if (_conditional.GetBoolean(context))
         {
             _node.Execute(context);
         }

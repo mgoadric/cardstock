@@ -1,22 +1,38 @@
 using CardStock.CardEngine;
-using CardStock.FreezeFrame.Tree.Cards.Filters;
+using CardStock.FreezeFrame.Tree.Booleans;
 
 namespace CardStock.FreezeFrame.Tree.Cards.Locations;
 
-public class CardCStorageFilterNode(CardListNode list, CardFilterNode filter) : CardLocNode
+public class CardCStorageFilterNode(CardListNode cards, BooleanNode conditional, string key) : CardLocNode
 {
-    private readonly CardListNode _list = list;
-    private readonly CardFilterNode _filter = filter;
+    private readonly CardListNode _cards = cards;
+    private readonly string _key = key;
+    private readonly BooleanNode _conditional = conditional;
 
     public CardLocReference CardLoc(GameContext context)
     {
-        List<Card> cards = _list.GetCards(context);
-        CardCollection collection = new(CCType.VIRTUAL, _filter.Filter(context, cards));
+        var cList = new CardCollection(CCType.VIRTUAL);
 
-        return new CardLocReference()
+        var loc = _cards.GetCards(context);
+
+        foreach (var card in loc)
         {
-            cardList = collection,
+            context.PutVariable(_key, card);
+
+            if (_conditional.GetBoolean(context))
+            {
+                cList.Add(card);
+            }
+
+            context.RemoveVariable(_key);
+        }
+
+        var fancy = new CardLocReference()
+        {
+            cardList = cList,
             name = "{filter}"
         };
+
+        return fancy;
     }
 }

@@ -1,26 +1,16 @@
 namespace CardStock.FreezeFrame.Tree.Numbers.Operands;
 
-public class IntMultiplyNode : StaticParentNode, IntNode
+public class IntMultiplyNode(IntNode[] nodes) : IntNode
 {
-    public IntMultiplyNode(IList<IGameNode> _children) : base(_children)
-    {
-
-    }
+    private readonly IntNode[] _nodes = nodes;
 
     public int GetInt(GameContext context)
     {
-        var children = GetChildren().Cast<IntNode>();
+        int value = _nodes[0].GetInt(context);
 
-        using var enumerator = children.GetEnumerator();
-        if (!enumerator.MoveNext())
+        for (int i = 1; i < _nodes.Length; i++)
         {
-            throw new InvalidOperationException("Multiplication requires at least one operand.");
-        }
-
-        var value = enumerator.Current.GetInt(context);
-        while (enumerator.MoveNext())
-        {
-            value *= enumerator.Current.GetInt(context);
+            value *= _nodes[i].GetInt(context);
         }
 
         return value;

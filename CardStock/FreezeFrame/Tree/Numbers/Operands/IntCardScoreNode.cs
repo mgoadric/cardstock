@@ -6,10 +6,10 @@ namespace CardStock.FreezeFrame.Tree.Numbers.Operands;
 
 public class IntCardScoreNode : IntNode
 {
-    private readonly CardNode _cardNode;
+    private readonly CardLocNode _cardNode;
     private readonly StorageNode<PointMap> _scoring;
 
-    public IntCardScoreNode(CardNode cardNode, StorageNode<PointMap> scoring)
+    public IntCardScoreNode(CardLocNode cardNode, StorageNode<PointMap> scoring)
     {
         _cardNode = cardNode;
         _scoring = scoring;
@@ -17,6 +17,6 @@ public class IntCardScoreNode : IntNode
 
     public int GetInt(GameContext context)
     {
-        return _scoring.GetStorage(context).Get().GetScore(_cardNode.GetCard(context));
+        return _scoring.GetStorage(context).Get().GetScore(_cardNode.CardLoc(context).Get());
     }
 }

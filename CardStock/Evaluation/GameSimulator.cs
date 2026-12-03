@@ -4,6 +4,7 @@ using System.Diagnostics;
 using CardStock.CardEngine;
 using CardStock.Players;
 using CardStock.FreezeFrame;
+using CardStock.FreezeFrame.Tree;
 
 namespace CardStock.Evaluation
 {
@@ -45,6 +46,8 @@ namespace CardStock.Evaluation
                 BuildParseTree = true
             };
             this.tree = parser.game();
+
+            GameTree newTree = new(this.tree);
 
             /***********
             * Make the parse tree visualization

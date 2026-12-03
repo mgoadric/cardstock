@@ -1,4 +1,5 @@
 using CardStock.CardEngine;
+using CardStock.FreezeFrame.Tree.Cards;
 using CardStock.FreezeFrame.Tree.Collections;
 using CardStock.FreezeFrame.Tree.Storage;
 
@@ -6,10 +7,10 @@ namespace CardStock.FreezeFrame.Tree.Numbers.Operands;
 
 public sealed class IntSumScoreNode : IntNode
 {
-    private readonly CollectionNode _collection;
+    private readonly CardLocNode _collection;
     private readonly StorageNode<PointMap> _scoring;
 
-    public IntSumScoreNode(CollectionNode collection, StorageNode<PointMap> scoring)
+    public IntSumScoreNode(CardLocNode collection, StorageNode<PointMap> scoring)
     {
         _collection = collection;
         _scoring = scoring;
@@ -20,14 +21,9 @@ public sealed class IntSumScoreNode : IntNode
         var scoring = _scoring.GetStorage(context).Get();
         var total = 0;
 
-        foreach (var item in _collection.GetCollection(context))
+        foreach (var item in _collection.CardLoc(context).cardList.AllCards())
         {
-            if (item is not Card card)
-            {
-                throw new InvalidDataException("Collection sum requires cards.");
-            }
-
-            total += scoring.GetScore(card);
+            total += scoring.GetScore(item);
         }
 
         return total;

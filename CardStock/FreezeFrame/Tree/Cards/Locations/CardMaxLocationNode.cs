@@ -4,10 +4,10 @@ using CardStock.FreezeFrame.Tree.Storage;
 
 namespace CardStock.FreezeFrame.Tree.Cards.Locations;
 
-public class CardMaxLocationNode : CardLocNode
+public class CardMaxLocationNode(PointStorageNode scoring, CardLocNode collection) : CardLocNode
 {
-    private readonly PointStorageNode _scoring;
-    private readonly CardLocNode _collection;
+    private readonly PointStorageNode _scoring = scoring;
+    private readonly CardLocNode _collection = collection;
     public CardLocReference CardLoc(GameContext context)
     {
         var scoring = _scoring.GetStorage(context).Get();
