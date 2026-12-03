@@ -3,12 +3,12 @@ using CardStock.FreezeFrame.Tree.Cards;
 
 namespace CardStock.FreezeFrame.Tree.Actions.Nodes;
 
-public class ProcessMoveNode : ActionSupplierNode
+public class CardMoveNode : ActionSupplierNode
 {
     private readonly CardLocNode _from;
     private readonly CardLocNode _to;
 
-    public ProcessMoveNode(CardLocNode card, CardLocNode to)
+    public CardMoveNode(CardLocNode card, CardLocNode to)
     {
         this._from = card;
         this._to = to;

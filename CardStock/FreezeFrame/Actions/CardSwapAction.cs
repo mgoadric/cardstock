@@ -4,7 +4,7 @@ using CardStock.Evaluation;
 
 namespace CardStock.FreezeFrame.Actions
 {
-    
+
     public class CardSwapAction : GameAction
     {
         public CardLocReference startLocation;
@@ -15,7 +15,7 @@ namespace CardStock.FreezeFrame.Actions
         public Card card2;
         public bool actualloc1;
         public bool actualloc2;
-        public CardSwapAction(CardLocReference start, CardLocReference end, Logger script) : base("swap", script)
+        public CardSwapAction(CardLocReference start, CardLocReference end, Logger? script) : base("swap", script)
         {
             if (start.cardList.type == CCType.MEMORY)
             {
@@ -54,14 +54,16 @@ namespace CardStock.FreezeFrame.Actions
                         data["action"] = prefix;
                         card1 = startLocation.Get();
                         owner1 = card1.Owner;
-                        data["first"] = new Dictionary<string, object> {
+                        data["first"] = new Dictionary<string, object>
+                        {
                             ["card"] = card1.ToJSON(),
                             ["location"] = owner1.ToJSON(),
                             ["index"] = owner1.IndexOf(card1)
                         };
                         card2 = startLocation.Get();
                         owner2 = card2.Owner;
-                        data["second"] = new Dictionary<string, object> {
+                        data["second"] = new Dictionary<string, object>
+                        {
                             ["card"] = card2.ToJSON(),
                             ["location"] = owner2.ToJSON(),
                             ["index"] = owner2.IndexOf(card2)
@@ -85,7 +87,8 @@ namespace CardStock.FreezeFrame.Actions
                         owner2.Add(card1);
                     }
 
-                    if (!inChoice) {
+                    if (!inChoice)
+                    {
                         script?.AddToMovementFile(owner1, owner2);
                         script?.AddToMovementFile(owner2, owner1);
 
@@ -102,8 +105,8 @@ namespace CardStock.FreezeFrame.Actions
                                 {
                                     owner1.RemoveKnown(card1);
                                 }
-                                else 
-                                {         
+                                else
+                                {
                                     //Console.WriteLine("Clearing out " + startLocation.cardList.name);
                                     owner1.ClearKnown();
                                 }
@@ -114,8 +117,8 @@ namespace CardStock.FreezeFrame.Actions
                                 {
                                     owner2.RemoveKnown(card1);
                                 }
-                                else 
-                                {         
+                                else
+                                {
                                     //Console.WriteLine("Clearing out " + startLocation.cardList.name);
                                     owner2.ClearKnown();
                                 }
@@ -130,7 +133,7 @@ namespace CardStock.FreezeFrame.Actions
                                 //Console.WriteLine("Hiding a card that is known!!! " + startLocation.cardList.name + " -> " + endLocation.cardList.name);
                                 startLocation.cardList.AddKnown(card1);
                             }
-                            
+
                         }
 
                     }

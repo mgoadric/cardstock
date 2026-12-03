@@ -1,10 +1,15 @@
 using System.Diagnostics;
 using Antlr4.Runtime.Tree;
 using CardStock.CardEngine;
+using CardStock.FreezeFrame.Actions;
+using CardStock.FreezeFrame.Tree.Actions;
+using CardStock.FreezeFrame.Tree.Actions.Nodes;
 using CardStock.FreezeFrame.Tree.Aggregation;
 using CardStock.FreezeFrame.Tree.Aggregation.Aggregates;
+using CardStock.FreezeFrame.Tree.Awards;
 using CardStock.FreezeFrame.Tree.Booleans;
 using CardStock.FreezeFrame.Tree.Cards;
+using CardStock.FreezeFrame.Tree.Cards.Attributes;
 using CardStock.FreezeFrame.Tree.Cards.List;
 using CardStock.FreezeFrame.Tree.Cards.Locations;
 using CardStock.FreezeFrame.Tree.Cards.Storage;
@@ -26,23 +31,21 @@ public class GameTree
 {
     private readonly RecycleParser.GameContext tree;
     private readonly DeclareParent declare;
+    private readonly MultiGameActionNode setup;
+    private readonly List<ExecutableActionNode> nodes;
 
     public GameTree(RecycleParser.GameContext tree)
     {
         this.tree = tree;
         declare = CreateDeclareNodes();
-
-        Console.WriteLine("Processed!");
+        setup = BuildMultiActionNode(tree.setup());
+        //nodes = BuildExecutableActionNodes(tree);
 
         for (int i = 3; i < tree.ChildCount - 2; ++i)
         {
             Console.WriteLine(tree.GetChild(i).GetType());
         }
     }
-
-    /*
-        BELOW IS ALL BUILDER FUNCTIONS.
-    */
 
     private DeclareParent CreateDeclareNodes()
     {
@@ -54,6 +57,391 @@ public class GameTree
         }
 
         return new(declares.ToArray());
+    }
+
+    private static MultiGameActionNode BuildMultiActionNode(RecycleParser.SetupContext setup)
+    {
+        List<ActionSupplierNode> collection = new();
+
+        if (setup.playercreate() is not null)
+        {
+            var create = setup.playercreate();
+            if (create.@int() is not null)
+            {
+                collection.Add(new PlayerCreateNode(
+                    BuildIntNode(create.@int())
+                ));
+            }
+            else
+            {
+                // Where is the int?
+                Console.WriteLine("Number of players not defined!!!");
+                throw new Exception();
+            }
+        }
+
+        collection.Add(new CreateTeamActionNode(setup.teamcreate()));
+
+        if (setup.deckcreate() is not null)
+        {
+            var decks = setup.deckcreate();
+
+            foreach (var deck in decks)
+            {
+                collection.Add(BuildCreateDeckNode(deck));
+            }
+        }
+
+        if (setup.repeat() is not null)
+        {
+            List<MultiGameActionNode> lst = new()
+            {
+                new MultiActionSupplierNode(collection)
+            };
+
+            foreach (var rep in setup.repeat())
+            {
+                if (CheckDeckRepeat(rep))
+                {
+                    lst.Add(BuildRepeats(rep));
+                }
+            }
+
+            return new JoinMultiActionsNode(lst);
+        }
+
+        return new MultiActionSupplierNode(collection);
+    }
+
+    private static MultiGameActionNode BuildRepeats(RecycleParser.RepeatContext rep)
+    {
+        List<MultiGameActionNode> collection = new();
+
+        if (rep.@int() is not null)
+        {
+            collection.Add(new RepeatActionNode(
+                BuildIntNode(rep.@int()), BuildActionNode(rep.action())
+            ));
+        }
+        else if (rep.moveaction() is not null)
+        {
+            var card = BuildCardNode(rep.moveaction().card()[0]);
+            var next = BuildCardNode(rep.moveaction().card()[1]);
+
+            collection.Add(new MoveAllActionNode(
+                card, new CardMoveNode(card, next)
+            ));
+        }
+        else if (rep.removeaction() is not null)
+        {
+            var first = BuildCardNode(rep.removeaction().card());
+
+            collection.Add(new CardForgetAllNode(
+                first, new CardForgetNode(first)
+            ));
+        }
+        else
+        {
+            Console.WriteLine("Invalid Repeat action.");
+            throw new NotImplementedException();
+        }
+
+        return new JoinMultiActionsNode(collection);
+    }
+
+    private static CreatePointMapNode BuildCreatePointMapNode(RecycleParser.InitpointsContext ctx)
+    {
+        var awards = ctx.awards();
+        var storage = BuildPointStorageNode(ctx.pointstorage());
+        AwardNode[] nodes = new AwardNode[awards.Length];
+
+        for (int i = 0; i < nodes.Length; i++)
+        {
+            var award = awards[i];
+            IntNode reward = BuildIntNode(award.@int());
+            var subawards = award.subaward();
+            SubAwardNode[] subs = new SubAwardNode[subawards.Length];
+
+            for (int j = 0; j < subs.Length; j++)
+            {
+                var sub = subawards[i];
+
+                subs[j] = new SubAwardNode(
+                    BuildStringNode(sub.str()[0]),
+                    BuildStringNode(sub.str()[1])
+                );
+            }
+
+            nodes[i] = new AwardNode(
+                reward, subs
+            );
+        }
+
+        return new CreatePointMapNode(
+            storage, nodes
+        );
+    }
+
+    private static MultiGameActionNode BuildActionNode(RecycleParser.ActionContext action)
+    {
+        List<ActionSupplierNode> collection = new();
+
+        if (action.teamcreate() is not null)
+        {
+            var create = new CreateTeamActionNode(action.teamcreate());
+            collection.Add(create);
+        }
+        else if (action.initpoints() is not null)
+        {
+            CreatePointMapNode pointMap = BuildCreatePointMapNode(action.initpoints());
+            collection.Add(pointMap);
+        }
+        else if (action.moveaction() is not null)
+        {
+            var c = action.moveaction().card();
+
+            var move = new CardMoveNode(
+                BuildCardNode(c[0]),
+                BuildCardNode(c[1])
+            );
+
+            collection.Add(move);
+        }
+        else if (action.swapaction() is not null && action.swapaction().card().Length > 0)
+        {
+            var card = action.swapaction().card();
+            var swap = new CardSwapActionNode(
+                BuildCardNode(card[0]),
+                BuildCardNode(card[1])
+            );
+
+            collection.Add(swap);
+        }
+        else if (action.swapaction() is not null && action.swapaction().basecstorage().Length > 0)
+        {
+            var storage = action.swapaction().basecstorage();
+
+            var swap = new SwapAllActionNode(
+                BuildSubLocationNode(storage[0]),
+                BuildSubLocationNode(storage[1])
+            );
+
+            collection.Add(swap);
+        }
+        else if (action.shuffleaction() is not null)
+        {
+            if (action.shuffleaction().cstorage().Length == 1)
+            {
+                collection.Add(new CardShuffleActionNode(
+                    BuildLocationNode(action.shuffleaction().cstorage()[0])
+                ));
+            }
+            else
+            {
+                Console.WriteLine("Faro shuffle not implemented");
+                throw new NotImplementedException();
+            }
+        }
+        else if (action.setaction() is not null)
+        {
+            var set = new SetIntActionNode(
+                BuildIntStorageNode(action.setaction().rawstorage()),
+                BuildIntNode(action.setaction().@int())
+            );
+
+            collection.Add(set);
+        }
+        else if (action.setstraction() is not null)
+        {
+            var setstr = action.setstraction();
+
+            var set = new SetStrActionNode(
+                BuildStringStorageNode(setstr.strstorage()),
+                BuildStringNode(setstr.str())
+            );
+
+            collection.Add(set);
+        }
+        else if (action.incaction() is not null)
+        {
+            var inc = action.incaction();
+
+            var act = new IncActionNode(
+                BuildIntStorageNode(inc.rawstorage()),
+                inc.@int() is not null ? BuildIntNode(inc.@int()) : IntNode.Literal(1)
+            );
+
+            collection.Add(act);
+        }
+        else if (action.decaction() is not null)
+        {
+            var dec = action.decaction();
+
+            var act = new DecActionNode(
+                BuildIntStorageNode(dec.rawstorage()),
+                dec.@int() is not null ? BuildIntNode(dec.@int()) : IntNode.Literal(1)
+            );
+
+            collection.Add(act);
+        }
+        else if (action.cycleaction() is not null)
+        {
+            var cycle = action.cycleaction();
+            OwnerNode<Owner> node = null;
+
+            if (cycle.whop() is not null)
+            {
+                node = BuildWhoPlayerNode(cycle.whop());
+            }
+            else if (cycle.varp() is not null)
+            {
+                node = BuildPlayerVarNode(cycle.varp());
+            }
+            else
+            {
+                throw new Exception("bad code!");
+            }
+
+            if (cycle.GetChild(1).GetText().Equals("next"))
+            {
+                collection.Add(new CycleNextActionNode(node));
+            }
+            else
+            {
+                collection.Add(new CycleCurrentActionNode(node));
+            }
+        }
+        else if (action.deckcreate() is not null)
+        {
+            collection.Add(BuildCreateDeckNode(action.deckcreate()));
+        }
+        else if (action.turnaction() is not null)
+        {
+            collection.Add(new PassTurnNode());
+        }
+        else if (action.copyaction() is not null)
+        {
+            var c = action.copyaction().card();
+            var locOne = BuildCardNode(c[0]);
+            var locTwo = BuildCardNode(c[1]);
+
+            var act = new CardRememberNode(locOne, locTwo);
+
+            collection.Add(act);
+        }
+        else if (action.removeaction() is not null)
+        {
+            var t = new CardForgetNode(
+                BuildCardNode(action.removeaction().card())
+            );
+
+            collection.Add(t);
+        }
+        else if (action.repeat() is not null)
+        {
+            return BuildRepeats(action.repeat());
+        }
+
+        return new MultiActionSupplierNode(collection);
+    }
+
+    private static StringStorageNode BuildStringStorageNode(RecycleParser.StrstorageContext str)
+    {
+        return new StringStorageNode(
+            BuildOwnerNode(str.who()),
+            BuildStringNode(str.str())
+        );
+    }
+
+    private static bool CheckDeckRepeat(RecycleParser.RepeatContext reps)
+    {
+        if (reps.action().deckcreate() is not null)
+        {
+            return true;
+        }
+        else if (reps.action().repeat() is not null)
+        {
+            return CheckDeckRepeat(reps.action().repeat());
+        }
+        return false;
+    }
+
+    private static CreateCardsActionNode BuildCreateDeckNode(RecycleParser.DeckcreateContext deck)
+    {
+        var loc = BuildLocationNode(deck.cstorage());
+        var tree = BuildCardTreeNode(deck.deck());
+
+        if (deck.str() is not null)
+        {
+            return new CreateCardsActionNode(loc, tree, BuildStringNode(deck.str()));
+        }
+        else
+        {
+            return new CreateCardsActionNode(loc, tree, StringNode.Literal("DEFAULT"));
+        }
+    }
+
+    private static CardTreeNode BuildCardTreeNode(RecycleParser.DeckContext deck)
+    {
+        BasicAttributeNode[] nodes = new BasicAttributeNode[deck.attribute().Length];
+
+        for (int i = 0; i < nodes.Length; i++)
+        {
+            nodes[i] = new BasicAttributeNode(
+                $"combo{i}",
+                BuildAttributeNode(deck.attribute(i))
+            );
+        }
+
+        return new CardTreeNode(
+            nodes
+        );
+    }
+
+    private static CardAttributeNode BuildAttributeNode(RecycleParser.AttributeContext attr)
+    {
+        if (attr.attribute()[0].attribute().Length == 0)
+        {
+            var terminalTitle = attr.namegr()[0];
+            var subNode = attr.attribute()[0];
+
+            var trueCount = (subNode.ChildCount - 3) / 2 + 1;
+
+            SingleCardAttributeNode[] attributes = new SingleCardAttributeNode[trueCount];
+
+            for (int i = 0; i < trueCount; ++i)
+            {
+                attributes[i] = new NamedSingleAttributeNode(terminalTitle.GetText(), subNode.namegr(i).GetText());
+            }
+
+            return new TopLevelAttributeNode(attributes);
+        }
+        else
+        {
+            var terminalTitle = attr.namegr()[0];
+            var children = attr.attribute();
+
+            DirectAttributeNode[] nested = new DirectAttributeNode[children.Length];
+
+            for (int i = 0; i < children.Length; i++)
+            {
+                var sub = children[i];
+                var childs = new List<CardAttributeNode>();
+
+                foreach (var att in sub.attribute())
+                {
+                    childs.Add(BuildAttributeNode(att));
+                }
+
+                nested[i] = new DirectAttributeNode(
+                    terminalTitle.GetText(),
+                    sub.namegr()[0].GetText(),
+                    new WrappedAttributeNode(childs.ToArray())
+                );
+            }
+
+            return new SingleWrappedAttributeNode(nested);
+        }
     }
 
     private static OwnerNode<Owner> BuildOwnerVarNode(RecycleParser.VaroContext context)
@@ -93,6 +481,22 @@ public class GameTree
         return new(who, BuildStringNode(intSto.str()));
     }
 
+    private static CardSubLocationNode BuildSubLocationNode(RecycleParser.BasecstorageContext stor)
+    {
+        CCType prefix = ProcessLocDesc(stor.locdesc());
+        OwnerNode<Owner> player = BuildPreLocNode(stor.locpre());
+        StringNode name = BuildStringNode(stor.str());
+
+        if (stor.@int().Length > 0)
+        {
+            return new CardSubLocationNode(prefix, player, name, BuildIntNode(stor.@int()[0]));
+        }
+        else
+        {
+            return new CardSubLocationNode(prefix, player, name);
+        }
+    }
+
     private static CardLocNode BuildLocationNode(RecycleParser.CstorageContext context)
     {
         if (context.unionof() is not null)
@@ -121,19 +525,7 @@ public class GameTree
         }
         else if (context.basecstorage() is not null)
         {
-            var stor = context.basecstorage();
-            CCType prefix = ProcessLocDesc(stor.locdesc());
-            OwnerNode<Owner> player = BuildPreLocNode(stor.locpre());
-            StringNode name = BuildStringNode(stor.str());
-
-            if (stor.@int().Length > 0)
-            {
-                return new CardSubLocationNode(prefix, player, name, BuildIntNode(stor.@int()[0]));
-            }
-            else
-            {
-                return new CardSubLocationNode(prefix, player, name);
-            }
+            return BuildSubLocationNode(context.basecstorage());
         }
         else if (context.memstorage() is not null)
         {

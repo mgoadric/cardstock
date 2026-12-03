@@ -5,18 +5,18 @@ namespace CardStock.FreezeFrame.Tree.Actions.Nodes;
 
 public class CreateTeamActionNode : ActionSupplierNode
 {
-    private readonly List<List<int>> _arrangements;
+    private readonly RecycleParser.TeamcreateContext _context;
 
-    public CreateTeamActionNode(RecycleParser.TeamcreateContext context, CardGame game)
+    public CreateTeamActionNode(RecycleParser.TeamcreateContext context)
     {
-        this._arrangements = _ProcessTeamCreate(
-            context, context is null ? game.players.Length : context.teams().Length, context is null
-        );
+        this._context = context;
     }
 
-    public GameAction GetAction(GameContext context)
+    public GameAction GetAction(GameContext ctx)
     {
-        return new CreateTeamAction(_arrangements, context.Game(), context.Script());
+        return new CreateTeamAction(_ProcessTeamCreate(
+            _context, _context is null ? ctx.Game().players.Length : _context.teams().Length, _context is null
+        ), ctx.Game(), ctx.Script());
     }
 
     /*
