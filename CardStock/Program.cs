@@ -49,9 +49,13 @@ Experiment exp = new()
 
 if (exp.Game == "all")
 {
+    // all game and player count
+
     var games = Directory.GetFiles("games", "*.rcy", SearchOption.AllDirectories)
         .Select(f => Path.GetRelativePath("games", f).Replace('\\', '/'))
-        .Select(f => f[..^4])
+        .Select(f => Regex.Match(f, @"^(.*?)(\d+)\.rcy$"))
+        .Where(m => m.Success)
+        .Select(m => (m.Groups[1].Value, int.Parse(m.Groups[2].Value)))
         .ToList();
 
     MultiGameThreadPool pool = new(exp.NumGames, Environment.ProcessorCount, games, exp);
