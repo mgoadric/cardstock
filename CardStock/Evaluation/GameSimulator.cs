@@ -23,34 +23,14 @@ namespace CardStock.Evaluation
 
             Debug.AutoFlush = true;
 
-            /************
-            * Load up the game from the .rcy RECYCLE description
-            ************/
             string fileName = "games/" + exp.Game + exp.PlayerCount + ".rcy";
 
             Console.WriteLine("name: " + fileName);
 
-            var file = File.ReadAllText(fileName);
-            var regex = MyRegex();
-            file = regex.Replace(file, "\n");
-
-            /***********
-            * Parse the game with the Antlr grammar description
-            ***********/
-            AntlrInputStream stream = new(file);
-            ITokenSource lexer = new RecycleLexer(stream);
-            ITokenStream tokens = new CommonTokenStream(lexer);
-            var parser = new RecycleParser(tokens)
-            {
-                BuildParseTree = true
-            };
-            this.tree = parser.game();
+            this.tree = ParseGame(fileName);
 
             gameTree = new(this.tree);
 
-            /***********
-            * Make the parse tree visualization
-            ***********/
             DotVisualization.DOTMakerTop(tree, "output/" + exp.Game + "/" + exp.PlayerCount + "/parsetree");
         }
 
@@ -63,6 +43,29 @@ namespace CardStock.Evaluation
             await pool.Start();
 
             return true;
+        }
+
+        public static RecycleParser.GameContext ParseGame(string fileName)
+        {
+            var file = File.ReadAllText(fileName);
+            file = MyRegex().Replace(file, "\n");
+
+            AntlrInputStream stream = new(file);
+            ITokenSource lexer = new RecycleLexer(stream);
+            ITokenStream tokens = new CommonTokenStream(lexer);
+
+            var parser = new RecycleParser(tokens)
+            {
+                BuildParseTree = true
+            };
+            var game = parser.game();
+
+            if (parser.NumberOfSyntaxErrors > 0)
+            {
+                Console.WriteLine($"{fileName} has {parser.NumberOfSyntaxErrors} syntax error(s)");
+            }
+
+            return game;
         }
 
         [GeneratedRegex("(;;)(.*?)(\n)")]

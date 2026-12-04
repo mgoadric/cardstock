@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 using CardStock.CardEngine;
 using CardStock.Evaluation;
 using CardStock.FreezeFrame;
@@ -46,4 +47,18 @@ Experiment exp = new()
     imperfectLevel = args.Length > 8 ? Enum.Parse<ImperfectLevel>(args[8]) : ImperfectLevel.TAKEN,
 };
 
-await RunExperiment(exp);
+if (exp.Game == "all")
+{
+    var games = Directory.GetFiles("games", "*.rcy", SearchOption.AllDirectories)
+        .Select(f => Path.GetRelativePath("games", f).Replace('\\', '/'))
+        .Select(f => f[..^4])
+        .ToList();
+
+    MultiGameThreadPool pool = new(exp.NumGames, Environment.ProcessorCount, games, exp);
+
+    await pool.Start();
+}
+else
+{
+    await RunExperiment(exp);
+}
