@@ -5,14 +5,14 @@ namespace CardStock.FreezeFrame.Tree;
 
 public class GameContext
 {
-    private readonly GameIterator _iterator;
+    private readonly TreeIterator _iterator;
 
-    public GameContext(GameIterator iterator)
+    public GameContext(TreeIterator iterator)
     {
         this._iterator = iterator;
     }
 
-    public GameIterator GetIterator()
+    public TreeIterator GetIterator()
     {
         return _iterator;
     }

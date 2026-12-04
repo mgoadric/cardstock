@@ -3,6 +3,7 @@ using CardStock.FreezeFrame;
 using CardStock.FreezeFrame.Actions;
 using CardStock.Evaluation;
 using System.Globalization;
+using CardStock.FreezeFrame.Tree;
 
 namespace CardStock.Players
 {
@@ -13,7 +14,7 @@ namespace CardStock.Players
         public Dictionary<Tuple<CardGame, int>, double> wins;
         public Dictionary<Tuple<CardGame, int>, Tuple<CardGame, int>[]> movestatetree;
         private CardGame privategame;
-        private GameIterator privateiterator;
+        private TreeIterator privateiterator;
         private int playeridx;
 
         public ISMCTSPlayer(Perspective perspective, DataCollector dc) : base(perspective, dc)
@@ -86,7 +87,7 @@ namespace CardStock.Players
                     moverankingarray[x] = wins[stateandplayer] / plays[stateandplayer];
                 }
             }
-        
+
             var (min, max) = MinMaxIdx(moverankingarray);
             // TODO THIS IS MISSING LEAD HISTORY RECORDING!!
             // Record info for heuristic evaluation
@@ -106,7 +107,7 @@ namespace CardStock.Players
             // Which equality should this use?
             HashSet<Tuple<CardGame, int>> visitedstates = new HashSet<Tuple<CardGame, int>>(new InfoSetComparison(playeridx));
             CardGame cg = privategame.Clone();
-            GameIterator gameIterator = privateiterator.Clone(cg);
+            TreeIterator gameIterator = privateiterator.Clone(cg);
             for (int j = 0; j < numPlayers; j++)
             {
                 cg.players[j].decision = null;
@@ -128,7 +129,7 @@ namespace CardStock.Players
                 {
                     List<GameActionCollection> allOptions = gameIterator.BuildOptions();
                     int choicenum = allOptions.Count;
-                  
+
                     Tuple<CardGame, int> deliberator = Tuple.Create<CardGame, int>(cg.Clone(), idx);
 
                     if (!movestatetree.ContainsKey(deliberator))
@@ -175,7 +176,7 @@ namespace CardStock.Players
                 }
                 else { c = gameIterator.ProcessChoice(); }
 
-                CardGame savestate = gameIterator.game.Clone();
+                CardGame savestate = gameIterator.Game.Clone();
 
                 // Stateandplayer is Tuple with state after move, and the idx of the player who made the move
                 Tuple<CardGame, int> stateandplayer = Tuple.Create<CardGame, int>(savestate, idx);
@@ -218,7 +219,7 @@ namespace CardStock.Players
                 }
 
             }
-        } 
+        }
     }
 }
 

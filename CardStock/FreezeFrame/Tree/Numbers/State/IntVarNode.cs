@@ -11,7 +11,7 @@ public class IntVarNode : IntNode
 
     public int GetInt(GameContext context)
     {
-        var temp = context.GetIterator().variables.Get(_key);
+        var temp = context.GetVariable(_key);
 
         // convert to a switch to try and help a bit with speed. Source is ProcessIntVar
         return temp switch

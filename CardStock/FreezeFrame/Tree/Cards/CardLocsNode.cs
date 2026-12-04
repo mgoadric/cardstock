@@ -8,6 +8,6 @@ public interface CardLocsNode : CollectionNode
 
     IEnumerable<object> CollectionNode.GetCollection(GameContext context)
     {
-        throw new NotImplementedException();
+        return GetCardLocs(context);
     }
 }

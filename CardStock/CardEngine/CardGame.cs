@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq.Expressions;
 using CardStock.Evaluation;
 using System.Text.Json;
+using CardStock.FreezeFrame.Tree;
 
 namespace CardStock.CardEngine
 {
@@ -238,7 +239,8 @@ namespace CardStock.CardEngine
                     }
 
                     // For watched known cards.
-                    if (exp.imperfectLevel >= ImperfectLevel.TAKEN) {
+                    if (exp.imperfectLevel >= ImperfectLevel.TAKEN)
+                    {
                         if ((collection.type == CCType.INVISIBLE &&
                                 (owner.GetType() != typeof(Player) || owner.id != playerIdx)) || collection.type == CCType.HIDDEN)
                         {
@@ -323,7 +325,7 @@ namespace CardStock.CardEngine
         }
 
         // TODO Find a better way to initialize AI Players
-        public void AddPlayers(int numPlayers, GameIterator gameContext)
+        public void AddPlayers(int numPlayers, TreeIterator gameContext)
         {
             players = new Player[numPlayers];
             for (int i = 0; i < numPlayers; ++i)
@@ -457,7 +459,7 @@ namespace CardStock.CardEngine
             {
                 // in a clone, doing a random rollout
                 return ThreadSafeRandom.Next(0, numChoices);
-            } 
+            }
         }
 
         public override string ToString()
@@ -493,11 +495,13 @@ namespace CardStock.CardEngine
 
             if (!table[0].Equals(othergame.table[0]))
             { //Console.WriteLine("Tables are not equal.");
-                return false; }
+                return false;
+            }
 
             if (!players.SequenceEqual(othergame.players))
             { //Console.WriteLine("Player list not equal");
-                return false; }
+                return false;
+            }
 
             if (!teams.SequenceEqual(othergame.teams))
             { Console.WriteLine("Team List not equal"); return false; }
@@ -526,7 +530,7 @@ namespace CardStock.CardEngine
         }
 
     }
-        
+
     public class InfoSetComparison(int playeridx) : IEqualityComparer<Tuple<CardGame, int>>
     {
         private readonly int playeridx = playeridx;

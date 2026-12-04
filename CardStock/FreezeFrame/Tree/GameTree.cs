@@ -13,6 +13,8 @@ using CardStock.FreezeFrame.Tree.Cards.Attributes;
 using CardStock.FreezeFrame.Tree.Cards.List;
 using CardStock.FreezeFrame.Tree.Cards.Locations;
 using CardStock.FreezeFrame.Tree.Cards.Storage;
+using CardStock.FreezeFrame.Tree.Choice;
+using CardStock.FreezeFrame.Tree.Stage;
 using CardStock.FreezeFrame.Tree.Collections;
 using CardStock.FreezeFrame.Tree.Declare;
 using CardStock.FreezeFrame.Tree.Declare.Types;
@@ -30,21 +32,187 @@ namespace CardStock.FreezeFrame.Tree;
 public class GameTree
 {
     private readonly RecycleParser.GameContext tree;
-    private readonly DeclareParent declare;
-    private readonly MultiGameActionNode setup;
-    private readonly List<ExecutableActionNode> nodes;
+
+    public DeclareParent Declare { get; }
+    public ActionSupplierNode? PlayerSetup { get; }
+    public MultiGameActionNode Setup { get; }
+    public IReadOnlyList<FlowNode> TopLevel { get; }
+    public IntNode Score { get; }
+    public int ScoreMultiplier { get; }
 
     public GameTree(RecycleParser.GameContext tree)
     {
         this.tree = tree;
-        declare = CreateDeclareNodes();
-        setup = BuildMultiActionNode(tree.setup());
-        //nodes = BuildExecutableActionNodes(tree);
+        Declare = CreateDeclareNodes();
+        (PlayerSetup, Setup) = BuildSetupNodes(tree.setup());
 
+        var top = new List<FlowNode>();
         for (int i = 3; i < tree.ChildCount - 2; ++i)
         {
-            Console.WriteLine(tree.GetChild(i).GetType());
+            top.Add(BuildFlowNode(tree.GetChild(i)));
         }
+        TopLevel = top;
+
+        Score = BuildIntNode(tree.scoring().@int());
+        ScoreMultiplier = tree.scoring().GetChild(2).GetText() == "min" ? -1 : 1;
+    }
+
+    private static FlowNode BuildFlowNode(IParseTree node)
+    {
+        switch (node)
+        {
+            case RecycleParser.StageContext stage:
+                {
+                    return BuildStageNode(stage);
+                }
+            case RecycleParser.MultiactionContext multi when IsChoice(multi):
+                {
+                    return new ChoiceFlowNode(BuildChoiceBlockNode(multi));
+                }
+            case RecycleParser.MultiactionContext multi:
+                {
+                    return new MultiactionFlowNode(BuildChoiceNode(multi));
+                }
+            case RecycleParser.SetupContext:
+            case RecycleParser.DeclareContext:
+                {
+                    return SkipFlowNode.Instance;
+                }
+            default:
+                {
+                    throw new InvalidOperationException(node.GetType() + " is not a substage!!");
+                }
+        }
+    }
+
+    private static FlowNode BuildStageNode(RecycleParser.StageContext stage)
+    {
+        var children = new List<FlowNode>();
+        for (int i = 4; i < stage.ChildCount - 1; ++i)
+        {
+            children.Add(BuildFlowNode(stage.GetChild(i)));
+        }
+
+        var end = stage.endcondition()?.boolean();
+        return new StageFlowNode(
+            stage.GetChild(2).GetText() == "player" ? FlowKind.Player : FlowKind.Team,
+            end is null ? null : BuildBooleanNode(end),
+            children
+        );
+    }
+
+    private static bool IsChoice(RecycleParser.MultiactionContext multi)
+    {
+        return multi.ChildCount > 1 && multi.GetChild(1).GetText() == "choice";
+    }
+
+    private static ChoiceBlockNode BuildChoiceBlockNode(RecycleParser.MultiactionContext multi)
+    {
+        var condacts = multi.condact().Select(BuildChoiceNode).ToList();
+
+        return new ChoiceBlockNode(condacts);
+    }
+
+    private static ChoiceNode BuildChoiceNode(RecycleParser.CondactContext condact)
+    {
+        ChoiceNode body = condact.action() is not null
+            ? BuildChoiceNode(condact.action())
+            : BuildChoiceNode(condact.multiaction2());
+
+        return condact.boolean() is null ? body : new ConditionalChoiceNode(BuildBooleanNode(condact.boolean()), body);
+    }
+
+    private static ChoiceNode BuildChoiceNode(RecycleParser.Multiaction2Context multi)
+    {
+        if (multi.agg() is not null)
+        {
+            return BuildChoiceNode(multi.agg());
+        }
+        else if (multi.let() is not null)
+        {
+            return BuildChoiceNode(multi.let());
+        }
+
+        return new SequenceChoiceNode(multi.condact().Select(BuildChoiceNode).ToList());
+    }
+
+    private static ChoiceNode BuildChoiceNode(RecycleParser.MultiactionContext multi)
+    {
+        if (multi.agg() is not null)
+        {
+            return BuildChoiceNode(multi.agg());
+        }
+        else if (multi.let() is not null)
+        {
+            return BuildChoiceNode(multi.let());
+        }
+
+        if (IsChoice(multi))
+        {
+            throw new Exception("Invalid! Cannot be nested in multiaction.");
+        }
+
+        return new SequenceChoiceNode(multi.condact().Select(BuildChoiceNode).ToList());
+    }
+
+    private static ChoiceNode BuildChoiceNode(RecycleParser.ActionContext action)
+    {
+        if (action.agg() is not null)
+        {
+            return BuildChoiceNode(action.agg());
+        }
+        return new ActionChoiceNode(BuildActionNode(action));
+    }
+
+    private static ChoiceNode BuildChoiceNode(RecycleParser.AggContext agg)
+    {
+        var collection = BuildCollectionNode(agg.collection());
+        var variable = agg.var().GetText();
+        var body = BuildChoiceNode(agg.condact());
+
+        return agg.GetChild(1).GetText() == "any"
+            ? new AnyChoiceNode(collection, variable, body)
+            : new AllChoiceNode(collection, variable, body);
+    }
+
+    private static ChoiceNode BuildChoiceNode(RecycleParser.LetContext let)
+    {
+        var value = BuildTypedNode(let.typed());
+        var variable = let.var().GetText();
+
+        if (let.multiaction() is not null)
+        {
+            return new LetChoiceNode(value, variable, BuildChoiceNode(let.multiaction()), LetBody.Multiaction);
+        }
+        if (let.action() is not null)
+        {
+            return new LetChoiceNode(value, variable, BuildChoiceNode(let.action()), LetBody.Action);
+        }
+
+        return new LetChoiceNode(value, variable, BuildChoiceNode(let.condact()), LetBody.Condact);
+    }
+
+    private static ObjectProviderNode<object> BuildTypedNode(RecycleParser.TypedContext typed)
+    {
+        if (typed.@int() is not null)
+        {
+            return new IntValueNode(BuildIntNode(typed.@int()));
+        }
+        else if (typed.boolean() is not null)
+        {
+            return new BoolValueNode(BuildBooleanNode(typed.boolean()));
+        }
+        else if (typed.str() is not null)
+        {
+            return new StringValueNode(BuildStringNode(typed.str()));
+        }
+        else if (typed.collection() is not null)
+        {
+            return new CollectionValueNode(BuildCollectionNode(typed.collection()));
+        }
+
+        Console.WriteLine("Missing a typed expression???");
+        throw new NotSupportedException();
     }
 
     private DeclareParent CreateDeclareNodes()
@@ -59,8 +227,9 @@ public class GameTree
         return new(declares.ToArray());
     }
 
-    private static MultiGameActionNode BuildMultiActionNode(RecycleParser.SetupContext setup)
+    private static (ActionSupplierNode?, MultiGameActionNode) BuildSetupNodes(RecycleParser.SetupContext setup)
     {
+        ActionSupplierNode? players = null;
         List<ActionSupplierNode> collection = new();
 
         if (setup.playercreate() is not null)
@@ -68,9 +237,7 @@ public class GameTree
             var create = setup.playercreate();
             if (create.@int() is not null)
             {
-                collection.Add(new PlayerCreateNode(
-                    BuildIntNode(create.@int())
-                ));
+                players = new PlayerCreateNode(BuildIntNode(create.@int()));
             }
             else
             {
@@ -105,12 +272,17 @@ public class GameTree
                 {
                     lst.Add(BuildRepeats(rep));
                 }
+                else
+                {
+                    Console.WriteLine("Invalid call to repeat for deck creation!!!");
+                    throw new InvalidDataException();
+                }
             }
 
-            return new JoinMultiActionsNode(lst);
+            return (players, new JoinMultiActionsNode(lst));
         }
 
-        return new MultiActionSupplierNode(collection);
+        return (players, new MultiActionSupplierNode(collection));
     }
 
     private static MultiGameActionNode BuildRepeats(RecycleParser.RepeatContext rep)
@@ -164,7 +336,7 @@ public class GameTree
 
             for (int j = 0; j < subs.Length; j++)
             {
-                var sub = subawards[i];
+                var sub = subawards[j];
 
                 subs[j] = new SubAwardNode(
                     BuildStringNode(sub.str()[0]),
@@ -256,7 +428,7 @@ public class GameTree
             var setstr = action.setstraction();
 
             var set = new SetStrActionNode(
-                BuildStringStorageNode(setstr.strstorage()),
+                BuildStrStorageNode(setstr.strstorage()),
                 BuildStringNode(setstr.str())
             );
 
@@ -343,14 +515,6 @@ public class GameTree
         }
 
         return new MultiActionSupplierNode(collection);
-    }
-
-    private static StringStorageNode BuildStringStorageNode(RecycleParser.StrstorageContext str)
-    {
-        return new StringStorageNode(
-            BuildOwnerNode(str.who()),
-            BuildStringNode(str.str())
-        );
     }
 
     private static bool CheckDeckRepeat(RecycleParser.RepeatContext reps)
@@ -1100,7 +1264,7 @@ public class GameTree
                 nodes[i] = BuildIntNode(node.@add().@int()[i]);
             }
 
-            return new IntMultiplyNode(nodes);
+            return new IntAdditionNode(nodes);
         }
         else if (node.exponent() is not null)
         {

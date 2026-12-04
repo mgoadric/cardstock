@@ -13,6 +13,8 @@ namespace CardStock.Evaluation
 
         public static Experiment? exp;
         private RecycleParser.GameContext tree;
+        private GameTree gameTree;
+
         public const int MAXPLAYERS = 9; // This makes some things easier to store as arrays.
         public const int CHOICELIMIT = 500; // The upper bound on the number of moves in a game before it is called.
         public const int LOOPLIMIT = 200; // The upper bound on the number of actions without a choice interrupting
@@ -47,7 +49,7 @@ namespace CardStock.Evaluation
             };
             this.tree = parser.game();
 
-            GameTree newTree = new(this.tree);
+            gameTree = new(this.tree);
 
             /***********
             * Make the parse tree visualization
@@ -91,7 +93,7 @@ namespace CardStock.Evaluation
                 try
                 {
                     CardGame game = new(exp);
-                    var gamePlay = new FreezeFrame.GameIterator(tree, game, path + (i + 1), exp);
+                    TreeIterator gamePlay = new TreeIterator(gameTree, game, path + (i + 1), exp);
                     if (game.players.Length > MAXPLAYERS)
                     {
                         Console.WriteLine("Too many players, max is " + MAXPLAYERS);
@@ -120,7 +122,7 @@ namespace CardStock.Evaluation
                     {
                         gamePlay.ProcessChoice();
 
-                        if (gamePlay.totalChoices > CHOICELIMIT)
+                        if (gamePlay.TotalChoices > CHOICELIMIT)
                         {
                             Console.WriteLine("Game " + (i + 1) + " Choices not processed (probably infinite loop)");
                             //compiling = false;
@@ -136,9 +138,9 @@ namespace CardStock.Evaluation
                      *************/
 
                     // if script, then we queue because performance?
-                    if (gamePlay.script != null)
+                    if (gamePlay.Script != null)
                     {
-                        gamePlay.script.Queue(() => dc.RecordGameStatistics(i, results, mult, stopwatch.Elapsed.TotalMilliseconds));
+                        gamePlay.Script.Queue(() => dc.RecordGameStatistics(i, results, mult, stopwatch.Elapsed.TotalMilliseconds));
                     }
                     else
                     {
@@ -149,8 +151,8 @@ namespace CardStock.Evaluation
                     numFinished++;
                     Console.WriteLine("Finished game " + numFinished + " of " + exp.NumGames);
 
-                    gamePlay.script?.WriteMovementFile();
-                    gamePlay.script?.Close();
+                    gamePlay.Script?.WriteMovementFile();
+                    gamePlay.Script?.Close();
 
                 }
                 catch (Exception e)
@@ -170,7 +172,6 @@ namespace CardStock.Evaluation
             Console.WriteLine("Total Time: " + totalTime);
             Console.WriteLine("Allocation Count: " + megabytesAllocated + "MB");
             Console.WriteLine("Allocation Rate: " + (megabytesAllocated / (totalTime / 1000)) + "MB/s");
-            Console.WriteLine("Amount of pointers needed: " + GameIterator.itemsTotal);
 
             return true;
         }

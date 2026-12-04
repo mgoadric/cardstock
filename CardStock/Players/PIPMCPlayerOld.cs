@@ -3,6 +3,7 @@ using CardStock.CardEngine;
 using CardStock.FreezeFrame;
 using CardStock.Evaluation;
 using CardStock.FreezeFrame.Actions;
+using CardStock.FreezeFrame.Tree;
 
 namespace CardStock.Players
 {
@@ -31,7 +32,7 @@ namespace CardStock.Players
                 Parallel.For(0, dc.exp.numTests, i =>   //number of tests for certain decision
                 {
                     // USE A SEPERATE CLONESECRET FOR EACH GAME
-                    (CardGame cg, GameIterator cloneContext) = perspective.GetPrivateGame();
+                    (CardGame cg, TreeIterator cloneContext) = perspective.GetPrivateGame();
 
                     // Make the chosen move
                     List<GameActionCollection> allOptions = cloneContext.BuildOptions();
@@ -59,7 +60,7 @@ namespace CardStock.Players
                         for (int j = 0; j < numPlayers; ++j)
                         {
                             // OLD RANK BASED 
-                            rankSum[j][move] += ranks[j,0];
+                            rankSum[j][move] += ranks[j, 0];
 
                         }
                     }
@@ -69,8 +70,9 @@ namespace CardStock.Players
             Console.WriteLine("Time: " + stopwatch.ElapsedMilliseconds);
 
         }
-        
-        public override int ChooseOption() {
+
+        public override int ChooseOption()
+        {
             // FIND BEST (and worst) MOVE TO MAKE
             var (min, max) = MinMaxIdx(rankSum[perspective.GetIdx()]);
 

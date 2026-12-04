@@ -13,7 +13,7 @@ public class CollectionVariableNode : CollectionNode
 
     public IEnumerable<object> GetCollection(GameContext context)
     {
-        var value = context.GetIterator().variables.Get(_key);
+        var value = context.GetVariable(_key);
 
         return value switch
         {

@@ -3,6 +3,7 @@ using CardStock.FreezeFrame;
 using CardStock.Evaluation;
 using CardStock.FreezeFrame.Actions;
 using System.Linq.Expressions;
+using CardStock.FreezeFrame.Tree;
 
 namespace CardStock.Players
 {
@@ -18,7 +19,7 @@ namespace CardStock.Players
     {
         private readonly Dictionary<Tuple<CardGame, int, int>, NodeStats>[] stats = new Dictionary<Tuple<CardGame, int, int>, NodeStats>[dc.exp.numSamples];
         private readonly Dictionary<Tuple<CardGame, int, int>, NodeStats[]>[] movestatetree = new Dictionary<Tuple<CardGame, int, int>, NodeStats[]>[dc.exp.numSamples];
-        private readonly Tuple<CardGame, GameIterator>[] determinizations = new Tuple<CardGame, GameIterator>[dc.exp.numSamples];
+        private readonly Tuple<CardGame, TreeIterator>[] determinizations = new Tuple<CardGame, TreeIterator>[dc.exp.numSamples];
         private readonly NodeStats[][] choiceStats = new NodeStats[dc.exp.numSamples][];
 
         private double scoreMin = double.MaxValue;
@@ -54,7 +55,7 @@ namespace CardStock.Players
             {
                 moveScores[i] = new double[numChoices];
                 moveRanks[i] = new double[numChoices];
-            }            
+            }
             int[] choiceplays = new int[numChoices];
 
             for (int m = 0; m < numChoices; m++)
@@ -99,7 +100,7 @@ namespace CardStock.Players
             HashSet<Tuple<CardGame, int, int>> visitedstates = [];
 
             CardGame cg = determinizations[det].Item1.Clone();
-            GameIterator gameIterator = determinizations[det].Item2.Clone(cg);
+            TreeIterator gameIterator = determinizations[det].Item2.Clone(cg);
             for (int j = 0; j < numPlayers; j++)
             {
                 cg.players[j].decision = null;
@@ -120,7 +121,7 @@ namespace CardStock.Players
                 {
                     break;
                 }
-                
+
                 if (expand)
                 {
                     // Each turn, need to check to see if we have enough information to make a move using UCB
@@ -182,7 +183,7 @@ namespace CardStock.Players
                     }
 
                     // Chosen is Tuple with state after move, and the idx of the player who made the move
-                    CardGame savestate = gameIterator.game.Clone();
+                    CardGame savestate = gameIterator.Game.Clone();
                     depth++;
                     Tuple<CardGame, int, int> chosen = Tuple.Create(savestate, idx, depth);
                     previdx = idx;

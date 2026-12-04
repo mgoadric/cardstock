@@ -25,7 +25,7 @@ public class BooleanAggNode(GenericIterableAggNode<bool> iterable, string mode) 
         {
             foreach (bool value in ret)
             {
-                if (value) return false;
+                if (value) return true;
             }
 
             return false;

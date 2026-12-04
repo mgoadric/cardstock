@@ -14,37 +14,37 @@ public class CardMinLocationNode(PointStorageNode scoring, CardLocNode collectio
     {
         var scoring = _scoring.GetStorage(context).Get();
         var coll = _collection.CardLoc(context);
-        var max = -1;
+        var min = int.MaxValue;
 
         if (!coll.cardList.AllCards().Any())
         {
-            Console.WriteLine("Can't find the max of an empty CardCollection.");
+            Console.WriteLine("Can't find the min of an empty CardCollection.");
             Console.WriteLine(coll);
             throw new InvalidOperationException();
         }
 
 
-        Card maxCard = coll.cardList.Peek();
+        Card minCard = coll.cardList.Peek();
         foreach (var c in coll.cardList.AllCards())
         {
             int score = scoring.GetScore(c);
 
-            if (score > max || (score == max && ThreadSafeRandom.Next(0, 2) == 0))
+            if (score < min || (score == min && ThreadSafeRandom.Next(0, 2) == 0))
             {
-                max = scoring.GetScore(c);
-                maxCard = c;
+                min = score;
+                minCard = c;
             }
         }
 
-        Debug.WriteLine("MAX:" + maxCard);
+        Debug.WriteLine("MIN:" + minCard);
         var lst = new CardCollection(CCType.VIRTUAL);
-        lst.Add(maxCard);
+        lst.Add(minCard);
 
         var fancy = new CardLocReference()
         {
             cardList = lst,
             locIdentifier = CardLocTypes.TOP,
-            name = coll.name + "{MAX}"
+            name = coll.name + "{MIN}"
         };
         return fancy;
     }

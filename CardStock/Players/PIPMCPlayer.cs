@@ -2,6 +2,7 @@ using System.Diagnostics;
 using CardStock.CardEngine;
 using CardStock.FreezeFrame;
 using CardStock.Evaluation;
+using CardStock.FreezeFrame.Tree;
 
 namespace CardStock.Players
 {
@@ -13,7 +14,7 @@ namespace CardStock.Players
         private readonly double[][] moveRanks = new double[perspective.NumberOfPlayers()][];
         private readonly double[][] moveScores = new double[perspective.NumberOfPlayers()][];
 
-        private readonly Tuple<CardGame, GameIterator>[] determinizations = new Tuple<CardGame, GameIterator>[dc.exp.numSamples];
+        private readonly Tuple<CardGame, TreeIterator>[] determinizations = new Tuple<CardGame, TreeIterator>[dc.exp.numSamples];
 
         public override void Explore()
         {
@@ -113,7 +114,7 @@ namespace CardStock.Players
         public void RunSimulation(int det, int move)
         {
             CardGame cg = determinizations[det].Item1.Clone();
-            GameIterator cloneContext = determinizations[det].Item2.Clone(cg);
+            TreeIterator cloneContext = determinizations[det].Item2.Clone(cg);
 
             // Make the chosen move
             cloneContext.BuildOptions()[move].ExecuteAll();
