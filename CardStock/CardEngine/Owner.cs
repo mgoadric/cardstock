@@ -33,7 +33,7 @@ namespace CardStock.CardEngine
             // Use 0, "", and an empty PointMap for defaults
             intBins = new DefaultStorage<int>(0, this);
             stringBins = new DefaultStorage<string>("", this);
-            pointBins = new DefaultStorage<PointMap>(new PointMap([]), this);
+            pointBins = new DefaultStorage<PointMap>(PointMap.Empty, this);
             cardBins = new CardStorage(this);
 
             // Record the name and id

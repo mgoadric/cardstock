@@ -13,6 +13,9 @@ namespace CardStock.CardEngine
 
         // need to expand this for all player perspectives, and update when cards become invisible. TODO
         public Dictionary<string, List<Card>> tempSource = [];
+        // to generate ids, pointmap O(1) lookup
+        private int nextCardUid;
+        public int CardCount => nextCardUid;
         public Dictionary<string, Card[]> sourceDeck = [];
         public Dictionary<string, int[]> cardMask = [];
         public Owner[] table = new Owner[1]; // This is an array to make cloning faster
@@ -35,7 +38,10 @@ namespace CardStock.CardEngine
 
         private CardGame CloneCommon()
         {
-            var temp = new CardGame(exp, random); //here, players is being initialzed as an empty list of players
+            var temp = new CardGame(exp, random)
+            {
+                nextCardUid = nextCardUid
+            }; //here, players is being initialzed as an empty list of players
 
             // Clone Source Deck and Index Cards
             //*****************
@@ -376,7 +382,8 @@ namespace CardStock.CardEngine
                 {
                     tempSource[name] = [];
                 }
-                var newCard = new Card(combo.Flatten(), tempSource[name].Count, name)
+                // dont forget to inc uid!
+                var newCard = new Card(combo.Flatten(), tempSource[name].Count, name, nextCardUid++)
                 {
                     Owner = loc
                 };

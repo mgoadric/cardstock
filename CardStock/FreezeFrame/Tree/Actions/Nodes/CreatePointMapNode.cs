@@ -36,7 +36,7 @@ public class CreatePointMapNode(PointStorageNode points, AwardNode[] awards) : A
             temp.Add(new ValueTuple<string, string, int>(k, v, reward));
         }
 
-        var map = new PointMap(temp);
+        var map = new PointMap(temp, context.Game());
         return new SetAction<PointMap>(bin.Storage, bin.Key, map, context.Script());
     }
 }

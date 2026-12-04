@@ -48,7 +48,7 @@ public class ProcessPointsNode : ActionSupplierNode
             temp.Add(new ValueTuple<string, string, int>(k, v, reward));
         }
 
-        var setValue = new PointMap(temp);
+        var setValue = new PointMap(temp, context.Game());
         return new SetAction<PointMap>(bin.Storage, bin.Key, setValue, context.Script());
     }
 }

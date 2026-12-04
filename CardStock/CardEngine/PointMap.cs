@@ -7,6 +7,12 @@ namespace CardStock.CardEngine
 
         private readonly CachedKey[] compiled;
 
+        // global cache
+        public static readonly PointMap Empty = new([]);
+
+        // cache score index lookup table
+        private readonly int[] scores;
+
         private readonly struct CachedKey(string[] atts, Dictionary<string, int> scores)
         {
             public readonly string[] Atts = atts;
@@ -14,10 +20,10 @@ namespace CardStock.CardEngine
             public readonly Dictionary<string, int>.AlternateLookup<ReadOnlySpan<char>> SpanScores = scores.GetAlternateLookup<ReadOnlySpan<char>>();
         }
 
-        public PointMap(List<ValueTuple<string, string, int>> input)
+        public PointMap(List<ValueTuple<string, string, int>> input, CardGame? game = null)
         {
-
             pointLookups = [];
+
             foreach (var award in input)
             {
                 if (pointLookups.TryGetValue(award.Item1, out Dictionary<string, int>? value))
@@ -42,9 +48,46 @@ namespace CardStock.CardEngine
             {
                 compiled[i++] = new CachedKey(kvp.Key.Split(','), kvp.Value);
             }
+
+            // build hot cache
+            scores = [];
+            if (game is not null)
+            {
+                var all = new int[game.CardCount];
+                int filled = 0;
+
+                foreach (var deck in game.sourceDeck.Values)
+                {
+                    foreach (var card in deck)
+                    {
+                        all[card.uid] = ComputeScore(card);
+                        filled++;
+                    }
+                }
+
+                if (filled == all.Length)
+                {
+                    scores = all;
+                }
+            }
         }
 
         public int GetScore(Card c)
+        {
+            var scores = this.scores;
+            int uid = c.uid;
+
+            if (uid < scores.Length)
+            {
+                return scores[uid];
+            }
+            else
+            {
+                return ComputeScore(c);
+            }
+        }
+
+        private int ComputeScore(Card c)
         {
             int total = 0;
             foreach (var lookup in compiled)

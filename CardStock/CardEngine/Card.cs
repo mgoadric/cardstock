@@ -4,19 +4,21 @@ using System.Reflection.Metadata.Ecma335;
 
 namespace CardStock.CardEngine
 {
-    public class Card(Dictionary<string, string> atts, int id, string back)
+    public class Card(Dictionary<string, string> atts, int id, string back, int uid)
     {
 
         private readonly Dictionary<string, string> cardAtts = atts;
         public CardCollection Owner { get; set; }
         public readonly int id = id;
+        // unique identifier, dont use for anything.
+        public readonly int uid = uid;
         public int idX = id;
         // a card should have a back, separate from the last known place, per player.
         public string back = back;
 
         public Card Clone()
         {
-            return new Card(cardAtts, id, back); ;
+            return new Card(cardAtts, id, back, uid);
         }
 
         public override string ToString()
