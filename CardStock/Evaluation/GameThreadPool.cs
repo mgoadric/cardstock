@@ -108,9 +108,6 @@ public class GameThreadPool
         Console.WriteLine("Took " + totalTime + "ms");
         Console.WriteLine("Allocation Count: " + megabytesAllocated + "MB");
         Console.WriteLine("Allocation Rate: " + (megabytesAllocated / (totalTime / 1000)) + "MB/s");
-        Console.WriteLine("Explored " + PIPMCPlayer.explored + " choices");
-        Console.WriteLine("But only saw " + PIPMCPlayer.choicesTotal + " in total");
-        Console.WriteLine("Explored ratio: " + ((double)PIPMCPlayer.explored / PIPMCPlayer.choicesTotal));
     }
 
     private TreeIterator CreateGame(int index)
