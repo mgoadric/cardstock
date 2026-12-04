@@ -45,7 +45,9 @@ public class CardSequenceLocationNode(CardLocNode location, IntNode count, bool 
         var fancy = new CardLocReference()
         {
             cardList = temp,
+#if DEBUGGING
             name = "{SEQUENCE OF " + count + "}",
+#endif
         };
 
         return fancy;

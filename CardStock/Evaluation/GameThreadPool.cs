@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Threading.Channels;
 using CardStock.CardEngine;
 using CardStock.FreezeFrame;
+using CardStock.FreezeFrame.Tree;
 using CardStock.Players;
 
 namespace CardStock.Evaluation;
@@ -15,9 +16,9 @@ public class GameThreadPool
 
     private readonly int _experimentCount, _threadCount;
     private readonly Experiment _experiment;
-    private readonly RecycleParser.GameContext _tree;
+    private readonly GameTree _tree;
     private readonly string _path;
-    private readonly Channel<Tuple<int, GameIterator>> _channel;
+    private readonly Channel<Tuple<int, TreeIterator>> _channel;
     private readonly Random _random;
     private readonly DataCollectorManager _dc;
 
@@ -26,13 +27,13 @@ public class GameThreadPool
         _experimentCount = experimentCount;
         _threadCount = threadCount;
         _experiment = experiment;
-        _tree = tree;
+        _tree = new GameTree(tree);
         _path = "output/" + _experiment.Game + "/" + _experiment.PlayerCount + "/" + _experiment.PlayerAbv() + "/simulation/";
         _random = new Random((int)experiment.Seed);
         Console.WriteLine("seed is " + experiment.Seed);
         _dc = new DataCollectorManager(_experiment);
 
-        _channel = Channel.CreateUnbounded<Tuple<int, GameIterator>>();
+        _channel = Channel.CreateUnbounded<Tuple<int, TreeIterator>>();
     }
 
     public async Task Start()
@@ -107,10 +108,10 @@ public class GameThreadPool
         Console.WriteLine("Explored ratio: " + ((double)PIPMCPlayer.explored / PIPMCPlayer.choicesTotal));
     }
 
-    private GameIterator CreateGame(int index)
+    private TreeIterator CreateGame(int index)
     {
         CardGame game = new(_experiment, new Random(_random.Next()));
-        var gamePlay = new FreezeFrame.GameIterator(_tree, game, _path + (index + 1), _experiment);
+        var gamePlay = new TreeIterator(_tree, game, _path + (index + 1), _experiment);
         var dc = _dc.GetCollector(index);
 
         for (int j = 0; j < game.players.Length; j++)
@@ -130,7 +131,7 @@ public class GameThreadPool
         return gamePlay;
     }
 
-    private void ProcessGame(Tuple<int, GameIterator> iterator)
+    private void ProcessGame(Tuple<int, TreeIterator> iterator)
     {
         var stopwatch = new Stopwatch();
         stopwatch.Start();

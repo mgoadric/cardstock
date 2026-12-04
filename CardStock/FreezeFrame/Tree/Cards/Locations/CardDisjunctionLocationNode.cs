@@ -7,13 +7,18 @@ public class CardDisjunctionLocationNode(CardLocsNode locations) : CardLocNode
     private readonly CardLocsNode _locations = locations;
     public CardLocReference CardLoc(GameContext context)
     {
+#if DEBUGGING
         string name = "";
+#endif
+
         var allLocs = _locations.GetCardLocs(context);
 
         Dictionary<Card, int> cardCount = [];
         foreach (var locs in allLocs)
         {
+#if DEBUGGING
             name += locs.name + " ";
+#endif
             foreach (var card in locs.cardList.AllCards())
             {
                 if (cardCount.ContainsKey(card))
@@ -35,12 +40,16 @@ public class CardDisjunctionLocationNode(CardLocsNode locations) : CardLocNode
                 temp.Add(kvp.Key);
             }
         }
+#if DEBUGGING
         name = name[..^1];
+#endif
 
         var fancy = new CardLocReference()
         {
             cardList = temp,
+#if DEBUGGING
             name = name + "{DISJUNCTION}"
+#endif
         };
 
         return fancy;

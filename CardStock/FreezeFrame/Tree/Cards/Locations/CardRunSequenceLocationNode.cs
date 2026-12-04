@@ -65,7 +65,9 @@ public class CardRunSequenceLocationNode(CardLocNode location, PointStorageNode 
         var fancy = new CardLocReference()
         {
             cardList = best,
+#if DEBUGGING
             name = "{run sequence " + (_bottom ? "bottom" : "top") + "}",
+#endif
         };
         return fancy;
     }

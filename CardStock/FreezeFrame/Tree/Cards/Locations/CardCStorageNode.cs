@@ -18,7 +18,9 @@ public class CardCStorageNode(CardLocNode location, IntNode? intNode, CardLocTyp
                 cardList = loc.cardList,
                 locIdentifier = CardLocTypes.NUMBER,
                 locid = _int.GetInt(context),
+#if DEBUGGING
                 name = loc.name
+#endif
             };
 
             return fancy;
@@ -29,7 +31,9 @@ public class CardCStorageNode(CardLocNode location, IntNode? intNode, CardLocTyp
             {
                 cardList = loc.cardList,
                 locIdentifier = _resort,
+#if DEBUGGING
                 name = loc.name
+#endif
             };
 
             return fancy;

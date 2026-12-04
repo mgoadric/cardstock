@@ -9,6 +9,6 @@ public class CardShuffleActionNode(CardLocNode location) : ActionSupplierNode
 
     public GameAction GetAction(GameContext context)
     {
-        return new ShuffleAction(_location.CardLoc(context), context.Script());
+        return new ShuffleAction(_location.CardLoc(context), context.Script(), context.GetRandom());
     }
 }

@@ -33,13 +33,13 @@ public class AnyChoiceNode(CollectionNode collection, string variable, ChoiceNod
 
     public List<GameActionCollection> RunMultiaction(GameContext context)
     {
-        foreach (var item in collection.GetCollection(context))
+        foreach (var item in _collection.GetCollection(context))
         {
-            context.PutVariable(variable, item);
-            body.RunCondact(context);
+            context.PutVariable(_variable, item);
+            _body.RunCondact(context);
         }
 
-        context.RemoveVariable(variable);
+        context.RemoveVariable(_variable);
 
         return [];
     }

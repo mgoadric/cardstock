@@ -10,7 +10,7 @@ public class JoinMultiActionsNode(List<MultiGameActionNode> nodes) : MultiGameAc
     {
         GameActionCollection collection = new();
 
-        foreach (var node in nodes)
+        foreach (var node in _nodes)
         {
             collection.AddRange(node.GetActions(context));
         }

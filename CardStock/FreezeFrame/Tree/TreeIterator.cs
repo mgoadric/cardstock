@@ -17,6 +17,7 @@ public class TreeIterator
     public readonly CardGame game;
     public readonly Experiment exp;
     private readonly GameContext context;
+    public readonly Random random;
     public int totalChoices;
 
     public CardGame Game => game;
@@ -28,6 +29,7 @@ public class TreeIterator
     public TreeIterator(GameTree tree, CardGame game, string fileName, Experiment exp, bool fresh = true)
     {
         _tree = tree;
+        this.random = game.random;
         this.game = game;
         this.exp = exp;
         _iterStack = new Stack<Queue<FlowNode>>();
@@ -97,7 +99,7 @@ public class TreeIterator
         while (_iterStack.Count != 0 && !ProcessSubStage())
         {
             count++;
-            if (count > GameSimulator.LOOPLIMIT)
+            if (count > GameThreadPool.LOOPLIMIT)
             {
                 Console.WriteLine("Game stuck in loop");
                 throw new Exception();
@@ -109,7 +111,7 @@ public class TreeIterator
 
     public int ProcessChoice()
     {
-        var allOptions = BuildOptions();
+        (var allOptions, var allData) = BuildOptions();
 
         if (allOptions.Count == 0)
         {
@@ -117,7 +119,7 @@ public class TreeIterator
             throw new InvalidOperationException();
         }
 
-        int choice = game.PlayerMakeChoice(allOptions.Count, game.CurrentPlayer().idx);
+        int choice = game.PlayerMakeChoice(allOptions.Count, allData, game.CurrentPlayer().idx);
         var data = allOptions[choice].ExecuteAll();
         script?.WriteToJSON(data);
         PopCurrentNode();
@@ -125,7 +127,12 @@ public class TreeIterator
         return choice;
     }
 
-    public List<GameActionCollection> BuildOptions()
+    public int ProcessDirection()
+    {
+        return Tree.ScoreMultiplier;
+    }
+
+    public (List<GameActionCollection> collection, List<string> allData) BuildOptions()
     {
         if (CurrentNode() is not ChoiceFlowNode choice)
         {
@@ -144,10 +151,10 @@ public class TreeIterator
             }
         });
 
-        return options;
+        return (options, []);
     }
 
-    public (int[] results, int mult) ProcessScore()
+    public int[] ProcessScore()
     {
         var results = new int[game.players.Length];
 
@@ -179,7 +186,7 @@ public class TreeIterator
             "]}"
         );
 
-        return (results, _tree.ScoreMultiplier);
+        return results;
     }
 
     private bool ProcessSubStage()

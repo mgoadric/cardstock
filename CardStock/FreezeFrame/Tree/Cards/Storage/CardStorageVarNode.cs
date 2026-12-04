@@ -24,7 +24,9 @@ public class CardStorageVarNode(string key) : CardLocNode
         var fancy = new CardLocReference()
         {
             cardList = mycards,
+#if DEBUGGING
             name = _key + "WEIRD",
+#endif
         };
         return fancy;
     }

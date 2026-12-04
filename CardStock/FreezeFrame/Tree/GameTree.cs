@@ -459,7 +459,7 @@ public class GameTree
         else if (action.cycleaction() is not null)
         {
             var cycle = action.cycleaction();
-            OwnerNode<Owner> node = null;
+            OwnerNode<Owner>? node = null;
 
             if (cycle.whop() is not null)
             {
@@ -1442,7 +1442,7 @@ public class GameTree
         }
         else if (ctx.EQOP() is not null)
         {
-            BooleanNode node = null;
+            BooleanNode? node = null;
             /*bool eq = false;
 
             if (ctx.EQOP().GetText() == "==")
@@ -1488,6 +1488,11 @@ public class GameTree
             if (node is not null && ctx.EQOP().GetText() != "==")
             {
                 node = new BooleanNotNode(node);
+            }
+
+            if (node is null)
+            {
+                throw new Exception("Invalid boolean null node!");
             }
 
             return node;

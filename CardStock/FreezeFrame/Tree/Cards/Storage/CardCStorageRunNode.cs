@@ -73,7 +73,9 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
                         returnList.Add(new CardLocReference
                         {
                             cardList = c.DeepCopy(),
+#if DEBUGGING
                             name = "{all runs}" + j
+#endif
                         });
                     }
                 }
@@ -93,7 +95,9 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
                     returnList.Add(new CardLocReference
                     {
                         cardList = c,
+#if DEBUGGING
                         name = "{all runs}" + j
+#endif
                     });
                 }
 
@@ -125,7 +129,9 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
             returnList.Add(new CardLocReference
             {
                 cardList = c,
+#if DEBUGGING
                 name = "{all runs end}"
+#endif
             });
         }
 

@@ -40,7 +40,9 @@ public class CardCStoragePartitionNode(CardLocsNode locations, StringNode _key) 
             returnList[count] = new CardLocReference()
             {
                 cardList = kvp.Value,
+#if DEBUGGING
                 name = "{partition}" + "{part: " + kvp.Key + "}"
+#endif
             };
             count++;
         }

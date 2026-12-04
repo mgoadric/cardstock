@@ -95,7 +95,7 @@ namespace CardStock.Players
             {
                 (List<GameActionCollection> allOptions, _) = gameIterator.BuildOptions();
                 int idx = cg.currentPlayer.Peek().idx;
-                Tuple<CardGame, int>[] movelist = null;
+                Tuple<CardGame, int>[]? movelist = null;
                 int c = 0;
                 if (expand)
                 {
@@ -153,7 +153,7 @@ namespace CardStock.Players
                     expand = false;
                     plays[stateandplayer] = 0;
                     wins[stateandplayer] = 0;
-                    movelist[c] = stateandplayer;
+                    movelist?[c] = stateandplayer;
                 }
                 visitedstates.Add(stateandplayer);
             }
@@ -162,6 +162,7 @@ namespace CardStock.Players
             // where the winner is rank 0 for either min/max games.
             var results = gameIterator.ProcessScore();
             var mult = gameIterator.ProcessDirection();
+
             double[] inverseRankSum = new double[numPlayers];
 
             for (int j = 0; j < results.Length; j++)

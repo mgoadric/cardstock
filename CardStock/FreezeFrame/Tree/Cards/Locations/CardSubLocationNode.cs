@@ -27,9 +27,11 @@ public class CardSubLocationNode(CCType visibility, OwnerNode<Owner> owner, Stri
         {
             cardList = owner.cardBins[_visibility, name],
             locIdentifier = CardLocTypes.TOP,
+#if DEBUGGING
             name = owner.name + " " + _visibility + " " + name
+#endif
         };
-        
+
         return fancy;
     }
 }

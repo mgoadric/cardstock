@@ -30,7 +30,9 @@ public class CardCStorageFilterNode(CardListNode cards, BooleanNode conditional,
         var fancy = new CardLocReference()
         {
             cardList = cList,
+#if DEBUGGING
             name = "{filter}"
+#endif
         };
 
         return fancy;

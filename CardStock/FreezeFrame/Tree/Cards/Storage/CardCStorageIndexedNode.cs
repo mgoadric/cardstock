@@ -24,7 +24,9 @@ public class CardCStorageIndexedNode(OwnerNode<Owner> owner, StringNode name, CC
             ret[i] = new CardLocReference()
             {
                 cardList = cc,
+#if DEBUGGING
                 name = cc.name,
+#endif
             };
             i++;
         }

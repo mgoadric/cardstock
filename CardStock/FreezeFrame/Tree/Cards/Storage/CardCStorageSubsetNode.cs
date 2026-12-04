@@ -34,7 +34,9 @@ public class CardCStorageSubsetNode(CardLocNode location) : CardLocsNode
             returnList[i - 1] = new CardLocReference()
             {
                 cardList = new CardCollection(CCType.VIRTUAL, subset),
+#if DEBUGGING
                 name = "{subset " + i + " from " + loc.name + "}"
+#endif
             };
         }
 

@@ -34,7 +34,13 @@ public class VarCardNode(string key) : CardLocNode
     private CardLocReference GetCardLocCard(Card c)
     {
         CardCollection cardl = c.Owner.ShallowCopy();
-        CardLocReference clr = new() { cardList = cardl, name = "manufactured variable" };
+        CardLocReference clr = new()
+        {
+            cardList = cardl,
+#if DEBUGGING
+            name = "manufactured variable" 
+#endif
+        };
         clr.SetLocId(c);
 
         return clr;
@@ -51,7 +57,9 @@ public class VarCardNode(string key) : CardLocNode
         return new CardLocReference()
         {
             cardList = cctemp,
+#if DEBUGGING
             name = "{cardvar}"
+#endif
         };
     }
 }

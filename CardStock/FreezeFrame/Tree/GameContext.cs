@@ -41,4 +41,9 @@ public class GameContext
     {
         _iterator.variables.Remove(key);
     }
+
+    public Random GetRandom()
+    {
+        return _iterator.game.random;
+    }
 }

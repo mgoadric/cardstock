@@ -5,7 +5,7 @@ namespace CardStock.FreezeFrame.Actions
     /************
      * Passing Action
      ********/
-    public class PassAction(Logger script) : GameAction("pass", script)
+    public class PassAction(Logger? script) : GameAction("pass", script)
     {
         public override Dictionary<string, object> Execute(bool inChoice = false)
         {

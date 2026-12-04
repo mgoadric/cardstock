@@ -29,7 +29,7 @@ public class CardMinLocationNode(PointStorageNode scoring, CardLocNode collectio
         {
             int score = scoring.GetScore(c);
 
-            if (score < min || (score == min && ThreadSafeRandom.Next(0, 2) == 0))
+            if (score < min || (score == min && context.GetRandom().Next(0, 2) == 0))
             {
                 min = score;
                 minCard = c;
@@ -44,7 +44,9 @@ public class CardMinLocationNode(PointStorageNode scoring, CardLocNode collectio
         {
             cardList = lst,
             locIdentifier = CardLocTypes.TOP,
+#if DEBUGGING
             name = coll.name + "{MIN}"
+#endif
         };
         return fancy;
     }

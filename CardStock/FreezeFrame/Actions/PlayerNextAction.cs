@@ -3,7 +3,7 @@ using CardStock.CardEngine;
 
 namespace CardStock.FreezeFrame.Actions
 {
-    public class PlayerNextAction(StageCycle<Player> playerCycle, int idx, Logger script) : GameAction("cycle", script)
+    public class PlayerNextAction(StageCycle<Player> playerCycle, int idx, Logger? script) : GameAction("cycle", script)
     {
         private readonly StageCycle<Player> playerCycle = playerCycle;
         private readonly int idx = idx;
@@ -12,9 +12,10 @@ namespace CardStock.FreezeFrame.Actions
         public override Dictionary<string, object> Execute(bool inChoice = false)
         {
             // someone already in the queue
-            if (playerCycle.queuedNext != -1) {
+            if (playerCycle.queuedNext != -1)
+            {
                 former = playerCycle.queuedNext;
-			}
+            }
             playerCycle.SetNext(idx);
             var data = new Dictionary<string, object>
             {
@@ -31,15 +32,17 @@ namespace CardStock.FreezeFrame.Actions
             if (former != -1)
             {
                 playerCycle.SetNext(former);
-            } else {
+            }
+            else
+            {
                 playerCycle.RevertNext();
             }
             //Console.WriteLine("Reverting: " + former);
 
         }
-		public override string ToString()
-		{
+        public override string ToString()
+        {
             return "PlayerNextAction: Next player: " + idx.ToString();
-		}
+        }
     }
 }

@@ -15,11 +15,11 @@ public class IntRandomNode : IntNode
     {
         if (_second is not null)
         {
-            return ThreadSafeRandom.Next(_first.GetInt(context), _second.GetInt(context) + 1);
+            return context.GetRandom().Next(_first.GetInt(context), _second.GetInt(context) + 1);
         }
         else
         {
-            return ThreadSafeRandom.Next(0, _first.GetInt(context) + 1);
+            return context.GetRandom().Next(0, _first.GetInt(context) + 1);
         }
     }
 }

@@ -3,11 +3,11 @@ using CardStock.CardEngine;
 
 namespace CardStock.FreezeFrame.Actions
 {
-        public class PlayerNowAction : GameAction
+    public class PlayerNowAction : GameAction
     {
         private readonly int idx;
         private int former;
-        public PlayerNowAction(int idx, CardGame cg, Logger script) : base("cycle", script)
+        public PlayerNowAction(int idx, CardGame cg, Logger? script) : base("cycle", script)
         {
             this.idx = idx;
             this.cg = cg;
@@ -33,9 +33,9 @@ namespace CardStock.FreezeFrame.Actions
             //script.WriteToFile(prefix + ": " + cg.CurrentPlayer().CurrentName());
         }
 
-		public override string ToString()
-		{
+        public override string ToString()
+        {
             return "PlayerNowAction: Set player: " + idx.ToString();
-		}
+        }
     }
 }

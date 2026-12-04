@@ -27,7 +27,7 @@ public class CardMaxLocationNode(PointStorageNode scoring, CardLocNode collectio
         {
             int score = scoring.GetScore(c);
 
-            if (score > max || (score == max && ThreadSafeRandom.Next(0, 2) == 0))
+            if (score > max || (score == max && context.GetRandom().Next(0, 2) == 0))
             {
                 max = scoring.GetScore(c);
                 maxCard = c;
@@ -42,7 +42,9 @@ public class CardMaxLocationNode(PointStorageNode scoring, CardLocNode collectio
         {
             cardList = lst,
             locIdentifier = CardLocTypes.TOP,
+#if DEBUGGING
             name = coll.name + "{MAX}"
+#endif
         };
         return fancy;
     }

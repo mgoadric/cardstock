@@ -19,7 +19,7 @@ namespace CardStock.FreezeFrame.Actions
         public int endIdx;
         public bool actuallocStart;
         public bool actuallocEnd;
-        public CardSwapAction(CardLocReference start, CardLocReference end, Logger script) : base("swap", script)
+        public CardSwapAction(CardLocReference start, CardLocReference end, Logger? script) : base("swap", script)
         {
             if (start.cardList.type == CCType.MEMORY)
             {
