@@ -10,9 +10,9 @@ namespace CardStock.Players
     public class RandomPlayer(Perspective perspective, DataCollector dc) : AIPlayer(perspective, dc)
     {
 
-        public override void Explore()
+        public override void Explore(List<string> allData)
         {
-            
+
         }
 
         /*****
@@ -20,7 +20,7 @@ namespace CardStock.Players
          */
         public override int ChooseOption()
         {
-            return ThreadSafeRandom.Next(0, numChoices);
+            return perspective.GetRandom().Next(0, numChoices);
         }
     }
 }

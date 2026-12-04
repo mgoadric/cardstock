@@ -11,8 +11,8 @@ namespace CardStock.FreezeFrame
 {
     public class Logger
     {
-        private static readonly BlockingCollection<Action> queue = new();
-        private static readonly Task writeThread = new Task(() =>
+        private static readonly BlockingCollection<Action> queue = [];
+        private static readonly Task writeThread = new(() =>
         {
             while (!queue.IsCompleted)
             {
@@ -39,11 +39,12 @@ namespace CardStock.FreezeFrame
         private readonly string fileJSON;
         private readonly Experiment exp;
 
-        public Logger(string? fileName, Experiment exp)
+        public Logger(string fileName, Experiment exp)
         {
             this.fileName = fileName;
             this.fileJSON = this.fileName + ".json";
             this.exp = exp;
+            Directory.CreateDirectory(fileName);
 
             Queue(() =>
             {

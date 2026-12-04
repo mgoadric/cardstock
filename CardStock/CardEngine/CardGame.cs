@@ -22,19 +22,20 @@ namespace CardStock.CardEngine
         public List<Team> teams = [];
         public Stack<StageCycle<Team>> currentTeam = new();
         public Experiment exp;
+        public Random random;
 
-        public CardGame(Experiment exp)
+        public CardGame(Experiment exp, Random random)
         {
             table[0] = new Owner("table", 0);
             // ADDING HERE TO MAKE HASHCODE NOT FAIL
             players = [];
             this.exp = exp;
-
+            this.random = random;
         }
 
         private CardGame CloneCommon()
         {
-            var temp = new CardGame(exp); //here, players is being initialzed as an empty list of players
+            var temp = new CardGame(exp, random); //here, players is being initialzed as an empty list of players
 
             // Clone Source Deck and Index Cards
             //*****************
@@ -143,7 +144,7 @@ namespace CardStock.CardEngine
                 while (n > 1)
                 {
                     n--;
-                    int k = ThreadSafeRandom.Next(n + 1);
+                    int k = random.Next(n + 1);
                     (vals[kvp.Key][n], vals[kvp.Key][k]) = (vals[kvp.Key][k], vals[kvp.Key][n]);
                 }
                 cardsLeft[kvp.Key] = vals[kvp.Key].GetEnumerator();
@@ -424,7 +425,7 @@ namespace CardStock.CardEngine
                 }
                 for (int i = 0; i < cc; i++)
                 {
-                    int dest = i + ThreadSafeRandom.Next(cc - i);
+                    int dest = i + random.Next(cc - i);
                     (cardMask[key][i], cardMask[key][dest]) = (cardMask[key][dest], cardMask[key][i]);
                     Debug.Write(cardMask[key][i] + ",");
                     sourceDeck[key][i].idX = cardMask[key][i];
@@ -433,7 +434,15 @@ namespace CardStock.CardEngine
             }
         }
 
-        public int PlayerMakeChoice(int numChoices, int playerIdx)
+        public void WipePlayers()
+        {
+            for (int j = 0; j < players.Length; j++)
+            {
+                players[j].decision = null;
+            }
+        }
+
+        public int PlayerMakeChoice(int numChoices, List<string> allData, int playerIdx)
         {
             Debug.WriteLine("In player make choice");
             Debug.WriteLine("Player turn: " + CurrentPlayer().idx);
@@ -449,7 +458,7 @@ namespace CardStock.CardEngine
                 //thread.Join();
                 // THREADING SEEMS TO ADD TIME!!! BOOO!
 
-                d.ExploreOptions();
+                d.ExploreOptions(allData);
                 var choice = d.Choose();
 
                 Debug.WriteLine("Choice: " + choice);
@@ -458,7 +467,7 @@ namespace CardStock.CardEngine
             else
             {
                 // in a clone, doing a random rollout
-                return ThreadSafeRandom.Next(0, numChoices);
+                return random.Next(0, numChoices);
             }
         }
 
@@ -531,11 +540,11 @@ namespace CardStock.CardEngine
 
     }
 
-    public class InfoSetComparison(int playeridx) : IEqualityComparer<Tuple<CardGame, int>>
+    public class InfoSetComparison(int playeridx) : IEqualityComparer<Tuple<CardGame, int, int>>
     {
         private readonly int playeridx = playeridx;
 
-        public bool Equals(Tuple<CardGame, int>? g1, Tuple<CardGame, int>? g2)
+        public bool Equals(Tuple<CardGame, int, int>? g1, Tuple<CardGame, int, int>? g2)
         {
             if (g1 is null || g2 is null)
             {
@@ -546,8 +555,8 @@ namespace CardStock.CardEngine
             if (g1.Item2 != g2.Item2)
             { return false; }
 
-            (CardGame game1, _) = g1;
-            (CardGame game2, _) = g2;
+            (CardGame game1, _, _) = g1;
+            (CardGame game2, _, _) = g2;
 
 
             if (game1.teams.Count != game2.teams.Count)
@@ -576,10 +585,10 @@ namespace CardStock.CardEngine
 
             return true;
         }
-        public int GetHashCode(Tuple<CardGame, int> tuple)
+        public int GetHashCode(Tuple<CardGame, int, int> tuple)
         {
             int hash = 0;
-            (CardGame game, _) = tuple;
+            (CardGame game, _, _) = tuple;
             foreach (var player in game.players) { hash ^= player.GetBetterHashCode(true, playeridx); }
             foreach (var team in game.teams) { hash ^= team.GetBetterHashCode(true, playeridx); }
             hash ^= game.table[0].GetBetterHashCode(true, playeridx);

@@ -17,7 +17,7 @@ tournament of AI players. Please post any issues you find.
 
 ## Games
 
-There are currently 70+ games coded in RECYCLE, a mixture of classic and modern games, 
+There are currently 80+ games coded in RECYCLE, a mixture of classic and modern games, 
 categorized by genre:
 
 * Adding
@@ -57,6 +57,8 @@ categorized by genre:
     * [Chinese Ten](https://www.pagat.com/fishing/chinten.html) (2p)
     * [Escoba](https://www.pagat.com/fishing/escoba.html) (2p)
     * [Hockey](https://www.pagat.com/fishing/hockey.html) (2p)
+    * [Hurrikan](https://www.pagat.com/fishing/scopa.html#hurrikan) (2p)
+    * [Kontsina](https://www.pagat.com/fishing/kontsina.html) (2p)
     * [Scopa](https://www.pagat.com/fishing/scopa.html) (2p)
     * [Stealing Bundles](https://www.pagat.com/fishing/bundle.html) (2-4p)
 * Poker
@@ -150,7 +152,7 @@ to have implemented in Recycle. Pull requests are welcome and encouraged!
 | 4 | Logging | true/false | false |
 | 5 | Number of Tests | 1-1000 | 1000 | 
 | 6 | Number of Samples | 1-100 | 10 |
-| 7 | Level of Imperfection | NONE, BACK, HIDDEN, PRIVATE, OTHERS, TAKEN, PASSED, ATTRIBUTE | PRIVATE | 
+| 7 | Level of Imperfection | NONE, BACK, HIDDEN, PRIVATE, OTHERS, TAKEN, PASSED, ATTRIBUTE | TAKEN | 
 
 For example "dotnet run --configuration Release Scopa 2 100 MP true" would run 100 simulations of Scopa for 2 players, with the first player using Monte Carlo Tree Search, and the second player using Pure Monte Carlo. The individual choices and a transcript of each simulation would be logged.
 

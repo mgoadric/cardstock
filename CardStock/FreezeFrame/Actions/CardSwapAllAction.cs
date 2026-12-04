@@ -13,17 +13,23 @@ namespace CardStock.FreezeFrame.Actions
         {
             if (start.cardList.type == CCType.MEMORY)
             {
+#if DEBUGGING
                 Console.WriteLine("start is a mem loc " + start.name + ", " + end.name);
+#endif
                 throw new NotSupportedException();
             }
             if (start.cardList.type == CCType.VIRTUAL)
             {
+#if DEBUGGING
                 Debug.WriteLine("start is a virtual loc " + start.name + ", " + end.name);
+#endif
                 throw new NotSupportedException();
             }
             if (end.cardList.type == CCType.VIRTUAL)
             {
+#if DEBUGGING
                 Debug.WriteLine("end is a virtual loc " + start.name + ", " + end.name);
+#endif
                 throw new NotSupportedException();
             }
             if (end.cardList.type == CCType.MEMORY)
@@ -131,7 +137,9 @@ namespace CardStock.FreezeFrame.Actions
             }
             catch
             {
+#if DEBUGGING
                 Debug.WriteLine(startLocation.name);
+#endif
                 foreach (var card in startLocation.cardList.AllCards())
                 {
                     Debug.WriteLine(card);
@@ -168,9 +176,11 @@ namespace CardStock.FreezeFrame.Actions
                 throw new NotSupportedException();
             }
         }
+#if DEBUGGING
         public override string ToString()
         {
             return "CardSwapAllAction: StartLocation: " + startLocation.name + "; EndLocation: " + endLocation.name;
         }
+#endif
     }
 }

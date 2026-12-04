@@ -50,10 +50,13 @@ namespace CardStock.FreezeFrame.Actions
         {
             endLocation.Remove();
         }
+
+#if DEBUGGING
         public override string ToString()
         {
             return "CardRememberAction: Starting loaction: " + startLocation.name + "; Ending location: " + endLocation.name;
         }
+#endif
     }
 
 

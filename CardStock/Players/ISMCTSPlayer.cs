@@ -1,226 +1,237 @@
 ﻿using CardStock.CardEngine;
 using CardStock.FreezeFrame;
-using CardStock.FreezeFrame.Actions;
 using CardStock.Evaluation;
-using System.Globalization;
+using CardStock.FreezeFrame.Actions;
 using CardStock.FreezeFrame.Tree;
 
 namespace CardStock.Players
 {
-    //https://jeffbradberry.com/posts/2015/09/intro-to-monte-carlo-tree-search/ // ADD OTHER PAPER
-    public class ISMCTSPlayer : AIPlayer
+    //https://jeffbradberry.com/posts/2015/09/intro-to-monte-carlo-tree-search/
+    public class ISMCTSPlayer(Perspective perspective, DataCollector dc) : AIPlayer(perspective, dc)
     {
-        public Dictionary<Tuple<CardGame, int>, int> plays;
-        public Dictionary<Tuple<CardGame, int>, double> wins;
-        public Dictionary<Tuple<CardGame, int>, Tuple<CardGame, int>[]> movestatetree;
-        private CardGame privategame;
-        private TreeIterator privateiterator;
-        private int playeridx;
+        private readonly Dictionary<Tuple<CardGame, int, int>, NodeStats> stats = new(new InfoSetComparison(perspective.GetIdx()));
+        private readonly Dictionary<Tuple<CardGame, int, int>, Dictionary<string, NodeStats>> movestatetree = new(new InfoSetComparison(perspective.GetIdx()));
+        private Dictionary<string, NodeStats> choiceStats;
+        private List<string> allData;
 
-        public ISMCTSPlayer(Perspective perspective, DataCollector dc) : base(perspective, dc)
+        private double scoreMin = double.MaxValue;
+        private double scoreMax = double.MinValue;
+
+        public override void Explore(List<string> allData)
         {
-            playeridx = perspective.GetIdx();
-            plays = new Dictionary<Tuple<CardGame, int>, int>(new InfoSetComparison(playeridx));
-            wins = new Dictionary<Tuple<CardGame, int>, double>(new InfoSetComparison(playeridx));
-            movestatetree = new Dictionary<Tuple<CardGame, int>, Tuple<CardGame, int>[]>(new InfoSetComparison(playeridx));
-        }
+            this.allData = allData;
+            choiceStats = [];
 
-
-        public override void Explore()
-        {
-            // GAME SIMULATIONS TEST
-            // TEST ()
-            /*(privategame, privateiterator) = perspective.GetPrivateGame();
-            plays.Add(new Tuple<CardGame, int>(privategame, myidx), 1);
-            CardGame infotest = privategame.CloneSecret(myidx);
-            
-            if (infotest.Equals(privategame))
-            { Console.WriteLine("?"); }
-            if (plays.ContainsKey(new Tuple<CardGame, int>(infotest, myidx)))
+            // GAME SIMULATIONS
+            for (int i = 0; i < dc.exp.numTests; i++)
             {
-                plays[new Tuple<CardGame, int>(infotest, myidx)] += 1;
-                Console.WriteLine(infotest.ToString());
-                Console.WriteLine(privategame.ToString());
+                RunSimulation(i);
             }
-            else
-            {
-                foreach (Tuple<CardGame, int> k in plays.Keys)
-                {
-                    Console.WriteLine(k.Item2);
-                    Console.WriteLine(k.Item2.ToString());
-                }
-            }
-            Console.ReadLine();
-            Environment.Exit(0);*/
-
-            for (int d = 1; d <= dc.exp.numSamples; d++)
-            {
-                (privategame, privateiterator) = perspective.GetPrivateGame();
-                //Console.WriteLine("Deal: " + d + " Play Count: " + plays.Count + "\r\n");
-                for (int i = 0; i < dc.exp.numTests * numChoices; i++)
-                {
-                    RunSimulation();
-                }
-            }
-            //Console.WriteLine("Game after: " + cardGamesx[0]);
-
-            //int j = 0;
-            //foreach(var k in plays.Keys)
-            //{
-            //Console.WriteLine(j + " --> " + plays[k] + " --> " + wins[k]);
-            //     j++;
-            // }
         }
 
         public override int ChooseOption()
         {
-            int myidx = perspective.GetIdx();
-            double[] moverankingarray = new double[numChoices];
-            Tuple<CardGame, int>[] movestates = movestatetree[new Tuple<CardGame, int>(privategame, myidx)];
-            for (int x = 0; x < numChoices; x++)
+            double[][] moveScores = new double[numPlayers][];
+            double[][] moveRanks = new double[numPlayers][];
+            double[][] moveWins = new double[numPlayers][];
+            for (int i = 0; i < perspective.NumberOfPlayers(); i++)
             {
+                moveScores[i] = new double[numChoices];
+                moveRanks[i] = new double[numChoices];
+                moveWins[i] = new double[numChoices];
+            }
+            // FOR DEBUGGING    
+            //int[] choiceplays = new int[numChoices];
+            /*Console.WriteLine("Choices explored...");
+            foreach (string s in choiceStats.Keys)
+            {
+                Console.WriteLine(s);
+            }
+            */
+            double[] choiceplays = new double[numChoices];
 
-                if (movestates[x] != null)
+            for (int m = 0; m < numChoices; m++)
+            {
+                for (int i = 0; i < numPlayers; i++)
                 {
-                    Tuple<CardGame, int> stateandplayer = movestates[x];
-                    //Console.WriteLine("Choice " + x + ":\t" + "Plays: " + plays[stateandplayer] + " Wins: " + wins[stateandplayer]);
-                    moverankingarray[x] = wins[stateandplayer] / plays[stateandplayer];
+                    // check for small sample numbers, some moves might be 0
+                    if (choiceStats.TryGetValue(allData[m], out NodeStats? value))
+                    {
+                        moveScores[i][m] += value.scores[i] / value.visits;
+                        moveRanks[i][m] += value.ranks[i] / value.visits;
+                        moveWins[i][m] += value.wins[i] / value.visits;
+                        choiceplays[m] += value.visits;
+                    }
+
+                    //if (i == perspective.GetIdx())
+                    //{
+                    //    Console.WriteLine(det + "\t" + m + "\t" + choiceStats[det][m].plays + "\t" + choiceStats[det][m].scores[i] / choiceStats[det][m].plays);
+                    //}
                 }
             }
 
-            var (min, max) = MinMaxIdx(moverankingarray);
-            // TODO THIS IS MISSING LEAD HISTORY RECORDING!!
+            //var (_, max) = MinMaxIdx(moveWins[perspective.GetIdx()]);
+            var (_, max) = MinMaxIdx(choiceplays);
+
+            // FOR DEBUGGING
+            //Console.WriteLine(perspective.GetIdx() + " choosing move " + max);
+            //Console.WriteLine("{0}", string.Join(", ", moveScores[perspective.GetIdx()]));
+            //Console.WriteLine("{0}", string.Join(", ", choiceplays));
+
             // Record info for heuristic evaluation
-            //RecordHeuristics(rankSum);
+            dc.RecordHeuristics(moveScores, moveRanks, perspective.GetIdx());
 
             return max;
         }
 
-        public void RunSimulation()
+        public void RunSimulation(int sim)
         {
-            // Each turn, need to check to see if we have enough information to make move using UCB
-            // If we do (movelist.count() == choicenum), and we check the stats of each move
-            // A predictable player is set for the currentplayers idx which wil chose the move determined by 
-            // Movelist should be tuple array with each entry a state and a who played it
-            // Its key should be a state and the idx of the player in charge
+            //Console.WriteLine("******Sim:" + sim);
+            HashSet<Tuple<CardGame, int, int>> visitedstates = [];
 
-            // Which equality should this use?
-            HashSet<Tuple<CardGame, int>> visitedstates = new HashSet<Tuple<CardGame, int>>(new InfoSetComparison(playeridx));
-            CardGame cg = privategame.Clone();
-            TreeIterator gameIterator = privateiterator.Clone(cg);
-            for (int j = 0; j < numPlayers; j++)
-            {
-                cg.players[j].decision = null;
-            }
-
+            (CardGame cg, TreeIterator gameIterator) = perspective.GetPrivateGame();
+            cg.WipePlayers();
 
             bool expand = true;
+            bool first = true;
+            int previdx = -1;
+            int depth = 0;
+            Tuple<CardGame, int, int> parent = Tuple.Create(cg.Clone(), previdx, depth);
 
             // "Playing a simulated game"
             while (!gameIterator.AdvanceToChoice())
             {
-
-                int idx = cg.currentPlayer.Peek().idx;
-
-                Tuple<CardGame, int>[] movelist = null;
-                int c = 0;
+                // Should be loop that stops when you hit GameSimulator.CHOICELIMIT
+                if (depth > GameThreadPool.CHOICELIMIT)
+                {
+                    break;
+                }
 
                 if (expand)
                 {
-                    List<GameActionCollection> allOptions = gameIterator.BuildOptions();
+                    //Console.WriteLine("Expanding");
+                    // Each turn, need to check to see if we have enough information to make a move using UCB
+                    // If we do (movelist.count() == choicenum), and we check the stats of each move
+                    (List<GameActionCollection> allOptions, List<string> gameActions) = gameIterator.BuildOptions();
                     int choicenum = allOptions.Count;
+                    int actnum = gameActions.Count;
+                    //Console.WriteLine("Number of GameActions is " + choicenum);
+                    //Console.WriteLine("Number of GameActionStrings is " + actnum);
+                    //foreach (string s in gameActions)
+                    //{
+                    //    Console.WriteLine(s);
+                    //}
 
-                    Tuple<CardGame, int> deliberator = Tuple.Create<CardGame, int>(cg.Clone(), idx);
-
-                    if (!movestatetree.ContainsKey(deliberator))
+                    if (!movestatetree.TryGetValue(parent, out Dictionary<string, NodeStats>? moveDict))
                     {
-                        movestatetree[deliberator] = new Tuple<CardGame, int>[choicenum];
-                    }
-                    else if (movestatetree[deliberator].Length != choicenum)
-                    {
-                        movestatetree[deliberator] = new Tuple<CardGame, int>[choicenum];
+                        moveDict = [];
+                        movestatetree[parent] = moveDict;
                     }
 
-                    movelist = movestatetree[deliberator];
-                    //Console.WriteLine("Choice num: " + choicenum + " Movelist Count: " + movelist.Count(s => s != null));
-                    if (movelist.Count(s => s != null) == choicenum)
+                    int idx = cg.currentPlayer.Peek().idx;
+
+                    int choice = 0;
+                    bool boop = true;
+                    if (gameActions.Count(moveDict.ContainsKey) == choicenum)
                     {
                         // USE UCB
+                        //Console.WriteLine("In UCB");
+                        //double bestscore = int.MinValue;
                         double bestscore = 0;
-                        c = 0;
-                        double totalplays = 0;
-                        foreach (Tuple<CardGame, int> stateandplay in (movelist))
-                        {
-                            totalplays += plays[stateandplay];
-                        }
+                        double totalplays = depth == 0 ? sim + 1 : stats[parent].available;
+
                         totalplays = Math.Log(totalplays);
-                        for (int i = 0; i < movelist.Length; i++)
+                        for (int i = 0; i < gameActions.Count; i++)
                         {
-                            Tuple<CardGame, int> stateandplay = movelist[i];
-                            double temp = wins[stateandplay] / plays[stateandplay];
-                            temp += Math.Sqrt(2 * totalplays / plays[stateandplay]);
+                            NodeStats child = moveDict[gameActions[i]];  // How could this be null????
+                            int n = child.visits;
+
+                            // c parameter is the sqrt(2) 
+                            // c changed to 1.0, easier math, James is happier
+                            //double normscore = (child.scores[idx] / n - scoreMin) / (scoreMax - scoreMin);
+                            double normscore = child.wins[idx] / n;
+                            //Console.WriteLine(normscore);
+                            double temp = normscore + Math.Sqrt(totalplays / n); // Used to be 2 * for the sqrt(2) part
+                            // old method with raw scores -> no exploration!!
+                            //double temp = child.scores[idx] / n + Math.Sqrt(2 * totalplays / n);
+
+                            // does this still work if recording score, not 1--0 win record?
                             if (temp > bestscore)
                             {
                                 bestscore = temp;
-                                c = i;
+                                choice = i;
                             }
+                            child.available++;
                         }
-
-                        allOptions[c].ExecuteAll();
+                        allOptions[choice].ExecuteAll();
                         gameIterator.PopCurrentNode();
                     }
                     else
                     {
-                        c = gameIterator.ProcessChoice();
+                        //Console.WriteLine("Making a random choice!");
+                        choice = gameIterator.ProcessChoice();
+                        boop = false;
+                        // SHOULD THE SIBLINGS ALSO BE MARKED AVAILABLE HERE???
+                    }
+
+                    // Chosen is Tuple with state after move, and the idx of the player who made the move
+                    CardGame savestate = gameIterator.game.Clone();
+                    depth++;
+                    Tuple<CardGame, int, int> chosen = Tuple.Create(savestate, idx, depth);
+                    previdx = idx;
+                    var oldparent = parent;
+                    parent = chosen;
+
+                    visitedstates.Add(chosen);
+
+                    // IF THIS IS THE FIRST SIMULATION WHICH HAS ARRIVED AT THIS STATE
+                    if (!stats.ContainsKey(chosen))
+                    {
+                        if (choice >= gameActions.Count)
+                        {
+                            Console.WriteLine("AUGH! Random is " + boop + ", Choice is " + choice + ", numMoves is " + gameActions.Count);
+                        }
+                        expand = false;
+                        NodeStats cstats = new(numPlayers);
+                        stats[chosen] = cstats;
+                        moveDict[gameActions[choice]] = cstats;
+                    }
+
+                    // IF AT THE ROOT
+                    if (first)
+                    {
+                        choiceStats[gameActions[choice]] = stats[chosen];
+                        //Console.WriteLine("chosing " + choice + ", explored=" + choiceStats.Count);
+                        first = false;
                     }
                 }
-                else { c = gameIterator.ProcessChoice(); }
-
-                CardGame savestate = gameIterator.Game.Clone();
-
-                // Stateandplayer is Tuple with state after move, and the idx of the player who made the move
-                Tuple<CardGame, int> stateandplayer = Tuple.Create<CardGame, int>(savestate, idx);
-
-                // IF THIS IS THE FIRST SIMULATION WHICH HAS ARRIVED AT THIS STATE::
-                if (expand && (!plays.Keys.Contains(stateandplayer)))
-                {
-                    expand = false;
-                    plays[stateandplayer] = 0;
-                    wins[stateandplayer] = 0;
-                    movelist[c] = stateandplayer;
-                }
-                visitedstates.Add(stateandplayer);
+                else { gameIterator.ProcessChoice(); }
             }
 
-            // ProcessScore returns a sorted list 
-            // where the winner is rank 0 for either min/max games.
+            // ProcessScore returns the score for each player and a mult for min/max games
+            var results = gameIterator.ProcessScore();
+            var mult = gameIterator.ProcessDirection();
+            int[,] ranks = DataCollector.FindRanks(results, mult);
 
-            // NEED TO FIX ALL THIS NEXT
-            var (results, mult) = gameIterator.ProcessScore();
-            double[] inverseRankSum = new double[numPlayers];
-
-            for (int j = 0; j < results.Length; j++)
-            {
-                inverseRankSum[j] = results[j] * mult;
-            }
             // GO THROUGH VISITED STATES
-
-
-            //SOMETHING FAILING HERE
-
-            foreach (Tuple<CardGame, int> stateandplayer in visitedstates)
+            foreach (Tuple<CardGame, int, int> stateandplayer in visitedstates)
             {
-                if (plays.Keys.Contains(stateandplayer))
+                NodeStats node = stats[stateandplayer];
+                node.visits += 1;
+                for (int j = 0; j < numPlayers; j++)
                 {
-                    plays[stateandplayer] += 1;
-                    //Console.WriteLine(inverseRankSum.Length);
-                    //Console.WriteLine(stateandplayer.Item2);
-                    wins[stateandplayer] += inverseRankSum[stateandplayer.Item2];
+                    node.ranks[j] += ranks[j, 0];
+                    node.scores[j] += results[j] * mult;
+                    node.wins[j] += ranks[j, 0] == 0 ? 1 : 0;
                 }
-
             }
+
+            for (int j = 0; j < numPlayers; j++)
+            {
+                scoreMin = double.Min(scoreMin, results[j] * mult);
+                scoreMax = double.Max(scoreMax, results[j] * mult);
+            }
+            //Console.WriteLine(scoreMin + " -- " + scoreMax);
         }
     }
 }
-
-

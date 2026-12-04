@@ -13,9 +13,9 @@ namespace CardStock.Players
         public Tuple<CardGame, TreeIterator> GetPrivateGame()
         {
             Debug.WriteLine("Original Game!!!");
-            Debug.WriteLine(actualgameiterator.Game);
+            Debug.WriteLine(actualgameiterator.game);
 
-            CardGame privategame = actualgameiterator.Game.CloneSecret(idx);
+            CardGame privategame = actualgameiterator.game.CloneSecret(idx);
 
             Debug.WriteLine("Cloned Game!!!");
             Debug.WriteLine(privategame);
@@ -24,10 +24,15 @@ namespace CardStock.Players
             return new Tuple<CardGame, TreeIterator>(privategame, privategameiterator);
         }
 
+        public Random GetRandom()
+        {
+            return actualgameiterator.game.random;
+        }
+
         public int NumberOfPlayers()
         {
-            return actualgameiterator.Game.players.Length;
-            }
+            return actualgameiterator.game.players.Length;
+        }
 
         public int GetIdx()
         {
@@ -36,36 +41,41 @@ namespace CardStock.Players
 
         public bool TestingClone()
         {
-            CardGame cg = actualgameiterator.Game.Clone();
-            if (!cg.Equals(actualgameiterator.Game))
+            CardGame cg = actualgameiterator.game.Clone();
+            if (!cg.Equals(actualgameiterator.game))
             {
                 Console.WriteLine("Clone CardGame Not Equal -- Returning false");
                 return false;
             }
+
+            TreeIterator g1 = new(actualgameiterator.Tree, cg, "blah", actualgameiterator.exp, false);
             TreeIterator g2 = actualgameiterator.Clone(cg);
+
             if (!g2.Equals(actualgameiterator))
-            { 
-                Console.WriteLine("Clone IGameIterator Not Equal -- Returning false"); 
-                return false; 
+            {
+                Console.WriteLine("Clone GameIterator Not Equal -- Returning false");
+                return false;
             }
 
             return true;
         }
         public bool TestingCloneSecret()
         {
-            CardGame cg = actualgameiterator.Game.CloneSecret(0);
-            
+            CardGame cg = actualgameiterator.game.CloneSecret(0);
 
-            if (!cg.Equals(actualgameiterator.Game))
+
+            if (!cg.Equals(actualgameiterator.game))
             {
-                Console.WriteLine("CloneSecret CardGame not equal -- Returning False"); 
+                Console.WriteLine("CloneSecret CardGame not equal -- Returning False");
                 return false;
             }
+
+            TreeIterator g1 = new(actualgameiterator.Tree, cg, "blah", actualgameiterator.exp, false);
             TreeIterator g2 = actualgameiterator.Clone(cg);
 
             if (!g2.Equals(actualgameiterator))
             {
-                Console.WriteLine("CloneSecret IGameIterator not equal -- Returning False"); 
+                Console.WriteLine("CloneSecret GameIterator not equal -- Returning False");
                 return false;
             }
 
@@ -73,23 +83,24 @@ namespace CardStock.Players
         }
         public bool TestCloneSecretClone()
         {
-            CardGame cg = actualgameiterator.Game.CloneSecret(0);
+            CardGame cg = actualgameiterator.game.CloneSecret(0);
             CardGame clone = cg.Clone();
             CardGame clone2 = clone.Clone();
             if (clone.Equals(cg))
-            { 
-                Console.WriteLine("Clonesecret equals Cloned CloneSecret"); 
+            {
+                Console.WriteLine("Clonesecret equals Cloned CloneSecret");
             }
-            else 
-            { 
-                Console.WriteLine("Clonesecret Clone fail"); 
+            else
+            {
+                Console.WriteLine("Clonesecret Clone fail");
             }
             if (clone2.Equals(clone))
             {
                 Console.WriteLine("CloneSecret's Clone Clone equals CloneSecret's Clone");
             }
+
             return true;
         }
-       
+
     }
 }

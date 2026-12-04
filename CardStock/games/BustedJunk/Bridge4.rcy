@@ -25,7 +25,9 @@
     (set ('P sto TRICKSWON) 0))))
   (set (game str LEAD) NONE)
 
-  ;; HACK TO TEST DUMMY PLAYER
+  ;; Need a bidding stage here
+  
+  ;; HACK TO TEST DUMMY PLAYER AS FIRST PLAYER
   (set ((current player) str DUMMY) TRUE)
   (repeat all
    (move (top ((current player) iloc HAND))
@@ -49,7 +51,7 @@
       (all (filter (other player) 'OP 
                   (== (tid (team 'OP))
                       (tid (team (current player))))) 'MATE
-           (set (game sto WHICH) (pid (next player)))) ;; TODO should be (pid 'MATE)
+           (set (game sto WHICH) (pid 'MATE))) ;; TODO should be (pid 'MATE)
       (set (game str DUMMY) TRUE)
       (set (game sto DUMMY) (pid (current player)))
       (cycle current ((game sto WHICH) player))

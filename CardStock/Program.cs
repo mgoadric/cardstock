@@ -5,13 +5,13 @@ using CardStock.FreezeFrame;
 using CardStock.FreezeFrame.Tree;
 using CardStock.Players;
 
-static void RunExperiment(Experiment exp)
+static async Task RunExperiment(Experiment exp)
 {
     Console.WriteLine(exp.Game + ", " + exp.PlayerCount);
     GameSimulator.exp = exp;
     GameSimulator engine = new();
     engine.LoadGame();
-    engine.RunExperiment();
+    bool result = await engine.RunExperiment();
 }
 
 /***
@@ -25,6 +25,7 @@ static List<PlayerType> MakePlayers(string players)
         switch (c)
         {
             case 'P': { ps.Add(PlayerType.PIPMC); break; }
+            case 'I': { ps.Add(PlayerType.ISMCTS); break; }
             case 'M': { ps.Add(PlayerType.MCTS); break; }
             default: { ps.Add(PlayerType.RANDOM); break; }
         }
@@ -40,22 +41,9 @@ Experiment exp = new()
     Players = args.Length > 3 ? MakePlayers(args[3]) : [],
     Logging = args.Length > 4 ? Boolean.Parse(args[4]) : false,
     numTests = args.Length > 5 ? Int32.Parse(args[5]) : 1000,
-    numSamples = args.Length > 6 ? Int32.Parse(args[6]) : 10,
-    imperfectLevel = args.Length > 7 ? Enum.Parse<ImperfectLevel>(args[7]) : ImperfectLevel.PRIVATE,
+    Seed = args.Length > 6 ? Int64.Parse(args[6]) : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+    numSamples = args.Length > 7 ? Int32.Parse(args[7]) : 10,
+    imperfectLevel = args.Length > 8 ? Enum.Parse<ImperfectLevel>(args[8]) : ImperfectLevel.TAKEN,
 };
 
-static void RunDeckTest(Experiment experiment)
-{
-    Stopwatch watch = new();
-    watch.Start();
-
-    watch.Stop();
-
-    Console.WriteLine("Took " + watch.ElapsedMilliseconds + "ms");
-}
-
-
-//RunDeckTest(exp);
-//RunBenchmark(exp);
-RunExperiment(exp);
-
+await RunExperiment(exp);
