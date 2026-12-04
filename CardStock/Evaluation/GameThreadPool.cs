@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using System.Threading.Channels;
 using CardStock.CardEngine;
 using CardStock.FreezeFrame;
@@ -21,6 +22,11 @@ public class GameThreadPool
     private readonly Channel<Tuple<int, TreeIterator>> _channel;
     private readonly Random _random;
     private readonly DataCollectorManager _dc;
+
+    // data
+    private double totalTime = 0;
+    private int completed = 0;
+    private readonly object _lock = new();
 
     public GameThreadPool(int experimentCount, int threadCount, Experiment experiment, RecycleParser.GameContext tree)
     {
@@ -138,7 +144,7 @@ public class GameThreadPool
 
         int i = iterator.Item1;
         var gamePlay = iterator.Item2;
-        Console.WriteLine($"Starting game {i + 1} with seed ({gamePlay.random.Next()})");
+        Debug.WriteLine($"Starting game {i + 1} with seed ({gamePlay.random.Next()})");
 
         while (!gamePlay.AdvanceToChoice())
         {
@@ -162,6 +168,37 @@ public class GameThreadPool
         gamePlay.script?.WriteMovementFile();
         gamePlay.script?.Close();
 
-        Console.WriteLine("Finished game " + (i + 1));
+        Debug.WriteLine("Finished game " + (i + 1));
+
+        lock (_lock)
+        {
+            totalTime += stopwatch.Elapsed.TotalMilliseconds;
+            completed += 1;
+
+            double averageMs = (totalTime / completed);
+
+            Console.WriteLine($"Finished {completed} games. Last game took {FormatDuration(stopwatch.Elapsed.TotalMilliseconds)}");
+            Console.WriteLine($"Average Time: {FormatDuration(averageMs):0.0}");
+            Console.WriteLine($"Estimated time until complete: {FormatDuration(averageMs * (_experimentCount - completed) / _threadCount)}");
+        }
+    }
+
+    public static string FormatDuration(double ms)
+    {
+        var ts = TimeSpan.FromMilliseconds(ms);
+
+        if (ts.TotalSeconds < 1)
+            return $"{ts.TotalMilliseconds:0}ms";
+
+        if (ts.TotalMinutes < 1)
+            return $"{ts.TotalSeconds.ToString("0.#", CultureInfo.InvariantCulture)}s";
+
+        var parts = new List<string>(4);
+        if (ts.Days > 0) parts.Add($"{ts.Days}d");
+        if (ts.Hours > 0) parts.Add($"{ts.Hours}h");
+        if (ts.Minutes > 0) parts.Add($"{ts.Minutes}m");
+        if (ts.Seconds > 0) parts.Add($"{ts.Seconds}s");
+
+        return string.Join(" ", parts);
     }
 }
