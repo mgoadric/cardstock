@@ -17,11 +17,6 @@ public class IntCardScoreNode : IntNode
 
     public int GetInt(GameContext context)
     {
-        if (_cardNode is Cards.Locations.VarCardNode v && v.TryGetCard(context, out var direct))
-        {
-            return _scoring.GetStorage(context).Get().GetScore(direct);
-        }
-
         return _scoring.GetStorage(context).Get().GetScore(_cardNode.CardLoc(context).Get());
     }
 }
