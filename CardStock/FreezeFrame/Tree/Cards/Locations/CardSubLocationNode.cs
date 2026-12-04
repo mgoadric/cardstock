@@ -19,9 +19,29 @@ public class CardSubLocationNode(CCType visibility, OwnerNode<Owner> owner, Stri
     }
 
 
+    // cache the {key}_{int}.
+    private sealed record CachedKey(string Key, int Index, string Name);
+    private CachedKey? _cache;
+
+    private string LocationName(GameContext context)
+    {
+        string key = _key.GetString(context);
+        int index = _index.GetInt(context);
+
+        if (_cache is not null && _cache.Index == index && _key is StringLiteralNode)
+        {
+            return _cache.Name;
+        }
+
+        string name = key + CardStorage.delimiter + index;
+        _cache = new CachedKey(key, index, name);
+        
+        return name;
+    }
+
     public CardLocReference CardLoc(GameContext context)
     {
-        string name = _key.GetString(context) + CardStorage.delimiter + _index.GetInt(context);
+        string name = LocationName(context);
         Owner owner = _owner.GetWho(context);
 
         var fancy = new BaseCardLocReference()

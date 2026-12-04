@@ -19,8 +19,11 @@ public class CardRunSequenceLocationNode(CardLocNode location, PointStorageNode 
         var scoring = points.Get();
 
         int minSize = _minSize.GetInt(context);
-        int numcards = locs.AllCards().Count();
-        var best = new CardCollection(CCType.VIRTUAL);
+        var allCards = locs.AllCards().ToArray();
+        int numcards = allCards.Length;
+
+        List<Card> best = [];
+
         var comp = new CardComparer()
         {
             scoring = points.Get(),
@@ -28,25 +31,25 @@ public class CardRunSequenceLocationNode(CardLocNode location, PointStorageNode 
 
         for (int i = minSize; i < numcards + 1; i++)
         {
-            var sortcards = locs.AllCards().ToArray()[(numcards - i)..];
+            var sortcards = allCards[(numcards - i)..];
 
             if (_bottom)
             {
-                sortcards = locs.AllCards().ToArray()[..i];
+                sortcards = allCards[..i];
             }
+
             Array.Sort(sortcards, comp);
-            var current = new CardCollection(CCType.VIRTUAL);
-            current.Add(sortcards[0]);
+            List<Card> current = [sortcards[0]];
             bool complete = true;
 
             for (int j = 0; j < sortcards.Length; j++)
             {
                 Card card = sortcards[j];
+
                 if (j != 0)
                 {
                     if (scoring.GetScore(card) == 1 + scoring.GetScore(sortcards[j - 1]))
                     {
-                        // next in sequence, then add it
                         current.Add(card);
                     }
                     else
@@ -57,15 +60,15 @@ public class CardRunSequenceLocationNode(CardLocNode location, PointStorageNode 
                     }
                 }
             }
+            
             if (complete)
             {
                 best = current;
                 Debug.WriteLine("Found a run!");
             }
         }
-        var fancy = new BaseCardLocReference()
+        var fancy = new VirtualCardLocReference(best)
         {
-            cardList = best,
 #if DEBUGGING
             name = "{run sequence " + (_bottom ? "bottom" : "top") + "}",
 #endif

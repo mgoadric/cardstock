@@ -23,7 +23,7 @@ public class CardMaxLocationNode(PointStorageNode scoring, CardLocNode collectio
         }
 
 
-        Card maxCard = coll.cardList.Peek();
+        Card maxCard = coll.AllCards().Last();
         foreach (var c in coll.AllCards())
         {
             int score = scoring.GetScore(c);
@@ -36,12 +36,10 @@ public class CardMaxLocationNode(PointStorageNode scoring, CardLocNode collectio
         }
 
         Debug.WriteLine("MAX:" + maxCard);
-        var lst = new CardCollection(CCType.VIRTUAL);
-        lst.Add(maxCard);
+        List<Card> lst = [maxCard];
 
-        var fancy = new BaseCardLocReference()
+        var fancy = new VirtualCardLocReference(lst)
         {
-            cardList = lst,
             locIdentifier = CardLocTypes.TOP,
 #if DEBUGGING
             name = coll.name + "{MAX}"

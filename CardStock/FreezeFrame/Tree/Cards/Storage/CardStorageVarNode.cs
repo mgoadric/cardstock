@@ -21,10 +21,8 @@ public class CardStorageVarNode(string key) : CardLocNode
 
     public CardLocReference FromList(List<Card> cards)
     {
-        CardCollection mycards = new(CCType.VIRTUAL, cards);
-        var fancy = new BaseCardLocReference()
+        var fancy = new VirtualCardLocReference(cards)
         {
-            cardList = mycards,
 #if DEBUGGING
             name = _key + "WEIRD",
 #endif

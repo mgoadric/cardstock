@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Numerics;
 using CardStock.CardEngine;
 using CardStock.FreezeFrame.Reference;
 
@@ -11,28 +9,17 @@ public class CardCStorageSubsetNode(CardLocNode location) : CardLocsNode
     public CardLocReference[] GetCardLocs(GameContext context)
     {
         var loc = _location.CardLoc(context);
-        var cards = loc.AllCards() as IList<Card> ?? [.. loc.AllCards()];
 
-        int cardCount = cards.Count;
+        // array for indexing
+        Card[] cards = loc.AllCards().ToArray();
 
+        int cardCount = cards.Length;
         uint subsetCount = (uint)(1 << cardCount) - 1;
-
-        var returnList = new CardLocReference[subsetCount];
+        var returnList = new SubsetCardLocReference[subsetCount];
 
         for (uint i = 1; i <= subsetCount; i++)
         {
-            int count = BitOperations.PopCount(i);
-            var subset = new List<Card>(count);
-
-            for (int j = 0; j < cardCount; j++)
-            {
-                if ((i & (1u << j)) != 0)
-                {
-                    subset.Add(cards[j]);
-                }
-            }
-
-            returnList[i - 1] = new VirtualCardLocReference(subset)
+            returnList[i - 1] = new SubsetCardLocReference(cards, i)
             {
 #if DEBUGGING
                 name = "{subset " + i + " from " + loc.name + "}"

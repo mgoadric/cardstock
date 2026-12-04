@@ -25,7 +25,7 @@ public class CardMinLocationNode(PointStorageNode scoring, CardLocNode collectio
         }
 
 
-        Card minCard = coll.cardList.Peek();
+        Card minCard = coll.AllCards().Last();
         foreach (var c in coll.AllCards())
         {
             int score = scoring.GetScore(c);
@@ -38,12 +38,10 @@ public class CardMinLocationNode(PointStorageNode scoring, CardLocNode collectio
         }
 
         Debug.WriteLine("MIN:" + minCard);
-        var lst = new CardCollection(CCType.VIRTUAL);
-        lst.Add(minCard);
+        List<Card> lst = [minCard];
 
-        var fancy = new BaseCardLocReference()
+        var fancy = new VirtualCardLocReference(lst)
         {
-            cardList = lst,
             locIdentifier = CardLocTypes.TOP,
 #if DEBUGGING
             name = coll.name + "{MIN}"

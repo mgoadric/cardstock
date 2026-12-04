@@ -142,9 +142,9 @@ public class TreeIterator
 
         var (options, data) = choice.Block.BuildOptions(context);
 
-        script?.WriteToJSON(new Dictionary<string, object>
+        script?.WriteToJSON(new Dictionary<string, object>(1)
         {
-            ["choice"] = new Dictionary<string, object>
+            ["choice"] = new Dictionary<string, object>(2)
             {
                 ["player"] = game.CurrentPlayer().idx + 1,
                 ["choices"] = data,
@@ -167,7 +167,7 @@ public class TreeIterator
         {
             var score = _tree.Score.GetInt(context);
 
-            r.Add(new Dictionary<string, object>
+            r.Add(new Dictionary<string, object>(2)
             {
                 ["player"] = "p" + (i + 1),
                 ["score"] = score,
@@ -179,7 +179,7 @@ public class TreeIterator
 
         game.PopPlayer();
 
-        script?.WriteToJSON(new Dictionary<string, object>
+        script?.WriteToJSON(new Dictionary<string, object>(1)
         {
             ["results"] = r
         },
@@ -280,7 +280,7 @@ public class TreeIterator
 
     private void LogCycle(string who)
     {
-        script?.WriteToJSON(new Dictionary<string, object>
+        script?.WriteToJSON(new Dictionary<string, object>(3)
         {
             ["action"] = "cycle",
             ["type"] = "now",

@@ -14,7 +14,7 @@ public class CardLocUnionNode(CardLocsNode locations) : CardLocNode
 
         var allLocs = _locations.GetCardLocs(context);
 
-        CardCollection temp = new(CCType.VIRTUAL);
+        List<Card> temp = [];
         foreach (var locs in allLocs)
         {
 #if DEBUGGING
@@ -31,9 +31,8 @@ public class CardLocUnionNode(CardLocsNode locations) : CardLocNode
         name = name[..^1];
 #endif
 
-        var fancy = new BaseCardLocReference()
+        var fancy = new VirtualCardLocReference(temp)
         {
-            cardList = temp,
 #if DEBUGGING
             name = name + "{UNION}"
 #endif

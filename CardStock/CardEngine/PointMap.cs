@@ -1,11 +1,18 @@
-using System.Diagnostics;
-
 namespace CardStock.CardEngine
 {
     public readonly struct PointMap : ICloneable
     {
 
         private readonly Dictionary<string, Dictionary<string, int>> pointLookups;
+
+        private readonly CachedKey[] compiled;
+
+        private readonly struct CachedKey(string[] atts, Dictionary<string, int> scores)
+        {
+            public readonly string[] Atts = atts;
+            public readonly Dictionary<string, int> Scores = scores;
+            public readonly Dictionary<string, int>.AlternateLookup<ReadOnlySpan<char>> SpanScores = scores.GetAlternateLookup<ReadOnlySpan<char>>();
+        }
 
         public PointMap(List<ValueTuple<string, string, int>> input)
         {
@@ -27,30 +34,66 @@ namespace CardStock.CardEngine
                     };
                 }
             }
+
+            compiled = new CachedKey[pointLookups.Count];
+            int i = 0;
+
+            foreach (var kvp in pointLookups)
+            {
+                compiled[i++] = new CachedKey(kvp.Key.Split(','), kvp.Value);
+            }
         }
 
         public int GetScore(Card c)
         {
             int total = 0;
-            foreach (var key in pointLookups.Keys)
+            foreach (var lookup in compiled)
             {
-                // Keys will have "," if more than one attribute pair required for a match
-                // This is efficient.
-                var arrAtts = key.Split(',');
-                var attStr = "";
-                foreach (var att in arrAtts)
+                var atts = lookup.Atts;
+
+                if (atts.Length == 1)
                 {
-                    Debug.WriteLine("Card: " + c);
-                    var val = c.ReadAttribute(att);
-                    attStr += val + ",";
+                    if (lookup.Scores.TryGetValue(c.ReadAttribute(atts[0]), out int single))
+                    {
+                        total += single;
+                    }
+                    continue;
                 }
-                attStr = attStr[..^1];
-                if (pointLookups[key].TryGetValue(attStr, out int value))
+
+                if (TryGetMulti(lookup, atts, c, out int multi))
                 {
-                    total += value;
+                    total += multi;
                 }
             }
             return total;
+        }
+
+        private static bool TryGetMulti(CachedKey lookup, string[] atts, Card c, out int value)
+        {
+            int length = atts.Length - 1;
+
+            foreach (string att in atts)
+            {
+                length += c.ReadAttribute(att).Length;
+            }
+
+            Span<char> buffer = new char[length];
+
+            int pos = 0;
+
+            for (int i = 0; i < atts.Length; i++)
+            {
+                if (i != 0)
+                {
+                    buffer[pos++] = ',';
+                }
+
+                string val = c.ReadAttribute(atts[i]);
+                val.AsSpan().CopyTo(buffer[pos..]);
+                pos += val.Length;
+            }
+
+            return lookup.SpanScores.TryGetValue(buffer, out value);
         }
 
         // This is a readonly struct, so no cloning necessary.
@@ -80,7 +123,8 @@ namespace CardStock.CardEngine
 
             foreach (string key in pointLookups.Keys)
             {
-                if (!p.pointLookups.ContainsKey(key)) {
+                if (!p.pointLookups.ContainsKey(key))
+                {
                     return false;
                 }
                 var otherscores = p.pointLookups[key];

@@ -49,15 +49,8 @@ public class VarCardNode(string key) : CardLocNode
 
     private CardLocReference GetListCopy(List<Card> clist)
     {
-        var cctemp = new CardCollection(CCType.VIRTUAL);
-
-        foreach (var cc in clist)
+        return new VirtualCardLocReference(new List<Card>(clist))
         {
-            cctemp.Add(cc);
-        }
-        return new BaseCardLocReference()
-        {
-            cardList = cctemp,
 #if DEBUGGING
             name = "{cardvar}"
 #endif

@@ -12,7 +12,7 @@ public class CardCStorageFilterNode(CardListNode cards, BooleanNode conditional,
 
     public CardLocReference CardLoc(GameContext context)
     {
-        var cList = new CardCollection(CCType.VIRTUAL);
+        List<Card> cList = [];
 
         var loc = _cards.GetCards(context);
 
@@ -28,9 +28,8 @@ public class CardCStorageFilterNode(CardListNode cards, BooleanNode conditional,
             context.RemoveVariable(_key);
         }
 
-        var fancy = new BaseCardLocReference()
+        var fancy = new VirtualCardLocReference(cList)
         {
-            cardList = cList,
 #if DEBUGGING
             name = "{filter}"
 #endif

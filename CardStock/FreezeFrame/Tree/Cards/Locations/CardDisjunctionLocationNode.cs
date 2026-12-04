@@ -33,7 +33,7 @@ public class CardDisjunctionLocationNode(CardLocsNode locations) : CardLocNode
             }
         }
 
-        CardCollection temp = new(CCType.VIRTUAL);
+        List<Card> temp = [];
         foreach (KeyValuePair<Card, int> kvp in cardCount)
         {
             if (kvp.Value == 1)
@@ -45,9 +45,8 @@ public class CardDisjunctionLocationNode(CardLocsNode locations) : CardLocNode
         name = name[..^1];
 #endif
 
-        var fancy = new BaseCardLocReference()
+        var fancy = new VirtualCardLocReference(temp)
         {
-            cardList = temp,
 #if DEBUGGING
             name = name + "{DISJUNCTION}"
 #endif

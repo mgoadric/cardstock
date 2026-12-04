@@ -23,11 +23,13 @@ namespace CardStock.FreezeFrame
 
         public object Get(string text)
         {
-            if (vars.TryGetValue(text, out object? value))
+            /*if (vars.TryGetValue(text, out object? value))
             {
                 return value;
             }
-            throw new Exception("Object " + text + " could not be found");
+            throw new Exception("Object " + text + " could not be found");*/
+
+            return vars[text];
         }
 
         public void Put(string k, object v)
@@ -36,10 +38,6 @@ namespace CardStock.FreezeFrame
         }
         public void Remove(string k)
         {
-            if (!vars.ContainsKey(k))
-            {
-                throw new KeyNotFoundException();
-            }
             vars.Remove(k);
         }
 

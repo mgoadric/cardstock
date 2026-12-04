@@ -16,6 +16,10 @@ namespace CardStock.CardEngine
         private List<Card> cards;
         private HashSet<Card>? knownCards;
 
+        private string? jsonName;
+        private string? jsonOwnerName;
+        private CCType jsonType;
+
         public CardCollection(CCType type)
         {
             this.type = type;
@@ -170,11 +174,10 @@ namespace CardStock.CardEngine
         public CardCollection ShallowCopy()
         {
 
-            return new CardCollection(type)
+            return new CardCollection(type, cards)
             {
                 name = name,
                 owner = owner,
-                cards = cards
             };
         }
 
@@ -228,24 +231,17 @@ namespace CardStock.CardEngine
             return new CardCollection(type)
             {
                 name = name,
-                cards = [],
                 owner = owner
             };
         }
 
         public CardCollection DeepCopy()
         {
-            var cc = new CardCollection(type)
+            return new CardCollection(type, new List<Card>(cards))
             {
                 name = name,
-                cards = [],
                 owner = owner
             };
-            foreach (Card c in cards)
-            {
-                cc.Add(c);
-            }
-            return cc;
         }
 
         public override string ToString()

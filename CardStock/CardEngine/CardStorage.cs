@@ -1,67 +1,53 @@
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace CardStock.CardEngine
 {
-    /********
-     * A Dictionary with default values provided, specific to
-     * CardCollections because they act differently
-     */
     public class CardStorage(Owner owner)
     {
         public const char delimiter = '_';
-        private readonly Dictionary<string, CardCollection> dict = [];
+        // turn double lookup, since it was string before
+        private readonly Dictionary<(CCType Type, string Key), CardCollection> dict = [];
         public Owner owner = owner;
 
-        /*******
-         * Access methods, that have the KeyCheck
-         */
         public CardCollection this[CCType type, string key]
         {
             get
             {
-                KeyCheck(type, key);
-                return dict[type + delimiter + key];
-            }
-            set
-            {
-                KeyCheck(type, key);
-                dict[type + delimiter + key] = value;
-            }
-        }
+                if (dict.TryGetValue((type, key), out CardCollection? coll))
+                {
+                    return coll;
+                }
 
-        /********
-         * Checks that the key is valid. If not, a clone of the
-         * default value is added to the dictionary
-         */
-        private void KeyCheck(CCType type, string key)
-        {
-            string name = type + delimiter + key;
-            if (!dict.ContainsKey(name))
-            {
-                CardCollection ncc = new(type)
+                coll = new CardCollection(type)
                 {
                     owner = this,
                     name = key
                 };
-                dict[name] = ncc;
+
+                dict[(type, key)] = coll;
+
+                return coll;
+            }
+            set
+            {
+                dict[(type, key)] = value;
             }
         }
 
-        /*******
-         * Returns the Values from the internal dictionary
-         */
-        public IEnumerable<CardCollection> Values() {
+        public IEnumerable<CardCollection> Values()
+        {
             return dict.Values;
         }
 
         public List<CardCollection> Indexed(CCType type, string name)
         {
             List<CardCollection> ret = [];
-            foreach (string k in dict.Keys) // this could be time-consuming. Better way to organize?
+            foreach (var kvp in dict) // this could be time-consuming. Better way to organize?
             {
-                if (k.StartsWith(type + delimiter + name)) // this could also be slow?
+                if (kvp.Key.Type == type && kvp.Key.Key.StartsWith(name, StringComparison.Ordinal))
                 {
-                    ret.Add(dict[k]);
+                    ret.Add(kvp.Value);
                 }
             }
             return ret;
@@ -93,7 +79,7 @@ namespace CardStock.CardEngine
 
         public bool InfoSetEqual(CardStorage s2, int playeridx)
         {
-            foreach (string k in dict.Keys)
+            foreach (var k in dict.Keys)
             {
                 CardCollection collection1 = dict[k];
                 if (collection1.type == CCType.VISIBLE || collection1.type == CCType.MEMORY
@@ -119,12 +105,12 @@ namespace CardStock.CardEngine
             }
             return true;
         }
-        
+
         public int GetInfoSetHashCode(int playeridx)
         {
             int ret = 0;
 
-            foreach (string k in dict.Keys)
+            foreach (var k in dict.Keys)
             {
                 CardCollection collection1 = dict[k];
                 if (collection1.type == CCType.VISIBLE || collection1.type == CCType.MEMORY
@@ -141,7 +127,7 @@ namespace CardStock.CardEngine
             }
             return ret;
         }
-     
+
 
         public override int GetHashCode()
         {
@@ -155,7 +141,7 @@ namespace CardStock.CardEngine
         public override string ToString()
         {
             StringBuilder ret = new();
-            foreach (string s in dict.Keys)
+            foreach (var s in dict.Keys)
             {
                 ret.Append(dict[s].ToString());
             }

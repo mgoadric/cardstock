@@ -28,12 +28,10 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
         bool all = _mode == "all";
         bool largest = _mode == "largest";
 
-        var current = new List<CardCollection>(4)
-                {
-                    new(CCType.VIRTUAL)
-                };
-
-        current[0].Add(sortcards[0]);
+        var current = new List<List<Card>>(4)
+        {
+            new() { sortcards[0] }
+        };
 
         for (int j = 1; j < sortcards.Length; j++)
         {
@@ -51,12 +49,11 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
                 {
                     var c = current[i];
 
-                    if (c.Peek() != previous)
+                    if (c[^1] != previous)
                         continue;
 
-                    var other = c.DeepCopy();
-                    other.Remove();
-                    other.Add(card);
+                    var other = new List<Card>(c);
+                    other[^1] = card;
                     current.Add(other);
                 }
             }
@@ -71,9 +68,8 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
                         if (c.Count < minSize)
                             continue;
 
-                        returnList.Add(new BaseCardLocReference
+                        returnList.Add(new VirtualCardLocReference(new List<Card>(c))
                         {
-                            cardList = c.DeepCopy(),
 #if DEBUGGING
                             name = "{all runs}" + j
 #endif
@@ -93,9 +89,8 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
                     if (c.Count < minSize)
                         continue;
 
-                    returnList.Add(new BaseCardLocReference
+                    returnList.Add(new VirtualCardLocReference(c)
                     {
-                        cardList = c,
 #if DEBUGGING
                         name = "{all runs}" + j
 #endif
@@ -106,17 +101,13 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
 
                 if (largest)
                 {
-                    var collection = new CardCollection(CCType.VIRTUAL);
-                    collection.Add(card);
-                    current.Add(collection);
+                    current.Add([card]);
                 }
             }
 
             if (all)
             {
-                var collection = new CardCollection(CCType.VIRTUAL);
-                collection.Add(card);
-                current.Add(collection);
+                current.Add([card]);
             }
         }
 
@@ -127,9 +118,8 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
             if (c.Count < minSize)
                 continue;
 
-            returnList.Add(new BaseCardLocReference
+            returnList.Add(new VirtualCardLocReference(c)
             {
-                cardList = c,
 #if DEBUGGING
                 name = "{all runs end}"
 #endif

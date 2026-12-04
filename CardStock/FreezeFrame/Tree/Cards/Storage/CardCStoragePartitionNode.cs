@@ -12,7 +12,7 @@ public class CardCStoragePartitionNode(CardLocsNode locations, StringNode _key) 
         var allLocs = _locations.GetCardLocs(context);
 
         // Splitting on a card attribute?
-        var partition = new Dictionary<string, CardCollection>();
+        var partition = new Dictionary<string, List<Card>>();
         int count = 0;
 
         string attrKey = _key.GetString(context);
@@ -22,9 +22,9 @@ public class CardCStoragePartitionNode(CardLocsNode locations, StringNode _key) 
             foreach (var card in stor.AllCards())
             {
                 var attr = card.ReadAttribute(attrKey);
-                if (!partition.TryGetValue(attr, out CardCollection? value))
+                if (!partition.TryGetValue(attr, out List<Card>? value))
                 {
-                    value = new CardCollection(CCType.VIRTUAL);
+                    value = [];
                     partition[attr] = value;
                     count++;
                 }
@@ -36,11 +36,10 @@ public class CardCStoragePartitionNode(CardLocsNode locations, StringNode _key) 
         // Make new lists
         var returnList = new CardLocReference[count];
         count = 0;
-        foreach (KeyValuePair<string, CardCollection> kvp in partition)
+        foreach (KeyValuePair<string, List<Card>> kvp in partition)
         {
-            returnList[count] = new BaseCardLocReference()
+            returnList[count] = new VirtualCardLocReference(kvp.Value)
             {
-                cardList = kvp.Value,
 #if DEBUGGING
                 name = "{partition}" + "{part: " + kvp.Key + "}"
 #endif
