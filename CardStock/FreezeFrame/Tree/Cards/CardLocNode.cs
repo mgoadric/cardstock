@@ -8,6 +8,6 @@ public interface CardLocNode : IGameNode, CollectionNode
 
     IEnumerable<object> CollectionNode.GetCollection(GameContext context)
     {
-        return CardLoc(context).cardList.AllCards();
+        return CardLoc(context).AllCards();
     }
 }

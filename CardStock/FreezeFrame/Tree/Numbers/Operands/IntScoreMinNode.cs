@@ -22,7 +22,7 @@ public class IntScoreMinNode : IntNode
         var minimum = int.MaxValue;
         var scoring = _scoring.GetStorage(context).Get();
 
-        foreach (var item in _location.CardLoc(context).cardList.AllCards())
+        foreach (var item in _location.CardLoc(context).AllCards())
         {
             if (item is not Card card)
             {

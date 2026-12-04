@@ -1,3 +1,4 @@
+using CardStock.FreezeFrame.Reference;
 using CardStock.CardEngine;
 using CardStock.FreezeFrame.Tree.Game;
 using CardStock.FreezeFrame.Tree.Numbers;
@@ -23,7 +24,7 @@ public class CardSubLocationNode(CCType visibility, OwnerNode<Owner> owner, Stri
         string name = _key.GetString(context) + CardStorage.delimiter + _index.GetInt(context);
         Owner owner = _owner.GetWho(context);
 
-        var fancy = new CardLocReference()
+        var fancy = new BaseCardLocReference()
         {
             cardList = owner.cardBins[_visibility, name],
             locIdentifier = CardLocTypes.TOP,

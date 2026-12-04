@@ -1,3 +1,4 @@
+using CardStock.FreezeFrame.Reference;
 using System.Diagnostics;
 using CardStock.CardEngine;
 
@@ -34,7 +35,7 @@ public class VarCardNode(string key) : CardLocNode
     private CardLocReference GetCardLocCard(Card c)
     {
         CardCollection cardl = c.Owner.ShallowCopy();
-        CardLocReference clr = new()
+        BaseCardLocReference clr = new()
         {
             cardList = cardl,
 #if DEBUGGING
@@ -54,7 +55,7 @@ public class VarCardNode(string key) : CardLocNode
         {
             cctemp.Add(cc);
         }
-        return new CardLocReference()
+        return new BaseCardLocReference()
         {
             cardList = cctemp,
 #if DEBUGGING

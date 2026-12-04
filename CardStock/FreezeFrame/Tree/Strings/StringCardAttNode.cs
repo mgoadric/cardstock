@@ -11,7 +11,7 @@ public class StringCardAttNode(StringNode key, CardLocNode card) : StringNode
     {
         var loc = _card.CardLoc(context);
 
-        if (loc.cardList.Count > 0)
+        if (loc.Count() > 0)
         {
             var key = _key.GetString(context);
             var card = loc.Get();

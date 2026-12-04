@@ -13,7 +13,7 @@ public class MoveAllActionNode(CardLocNode node, CardMoveNode action) : MultiGam
         var ret = new GameActionCollection();
         var loc = _node.CardLoc(context);
 
-        int idx = loc.cardList.Count;
+        int idx = loc.Count();
         for (int i = 0; i < idx; i++)
         {
             ret.Add(_move.GetAction(context));

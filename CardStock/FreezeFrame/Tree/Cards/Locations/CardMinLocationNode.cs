@@ -1,3 +1,4 @@
+using CardStock.FreezeFrame.Reference;
 using System.Diagnostics;
 using CardStock.CardEngine;
 using CardStock.FreezeFrame.Tree.Storage;
@@ -16,7 +17,7 @@ public class CardMinLocationNode(PointStorageNode scoring, CardLocNode collectio
         var coll = _collection.CardLoc(context);
         var min = int.MaxValue;
 
-        if (!coll.cardList.AllCards().Any())
+        if (!coll.AllCards().Any())
         {
             Console.WriteLine("Can't find the min of an empty CardCollection.");
             Console.WriteLine(coll);
@@ -25,7 +26,7 @@ public class CardMinLocationNode(PointStorageNode scoring, CardLocNode collectio
 
 
         Card minCard = coll.cardList.Peek();
-        foreach (var c in coll.cardList.AllCards())
+        foreach (var c in coll.AllCards())
         {
             int score = scoring.GetScore(c);
 
@@ -40,7 +41,7 @@ public class CardMinLocationNode(PointStorageNode scoring, CardLocNode collectio
         var lst = new CardCollection(CCType.VIRTUAL);
         lst.Add(minCard);
 
-        var fancy = new CardLocReference()
+        var fancy = new BaseCardLocReference()
         {
             cardList = lst,
             locIdentifier = CardLocTypes.TOP,

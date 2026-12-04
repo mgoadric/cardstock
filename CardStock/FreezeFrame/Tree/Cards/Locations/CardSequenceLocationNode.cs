@@ -1,3 +1,4 @@
+using CardStock.FreezeFrame.Reference;
 using CardStock.CardEngine;
 using CardStock.FreezeFrame.Tree.Numbers;
 
@@ -19,7 +20,7 @@ public class CardSequenceLocationNode(CardLocNode location, IntNode count, bool 
         {
             if (_top)
             {
-                temp.Add(locs.cardList.Get(locs.cardList.Count - i - 1));
+                temp.Add(locs.cardList.Get(locs.Count() - i - 1));
             }
             else
             {
@@ -31,7 +32,7 @@ public class CardSequenceLocationNode(CardLocNode location, IntNode count, bool 
         {
             for (int i = 0; i < count; i++)
             {
-                temp.Add(locs.cardList.Get(locs.cardList.Count - i - 1));
+                temp.Add(locs.cardList.Get(locs.Count() - i - 1));
             }
         }
         else
@@ -42,7 +43,7 @@ public class CardSequenceLocationNode(CardLocNode location, IntNode count, bool 
             }
         }
 
-        var fancy = new CardLocReference()
+        var fancy = new BaseCardLocReference()
         {
             cardList = temp,
 #if DEBUGGING

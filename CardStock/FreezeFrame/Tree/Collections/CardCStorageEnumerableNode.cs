@@ -8,6 +8,6 @@ public class CardCStorageEnumerableNode(CardLocNode node) : CollectionNode
 
     public IEnumerable<object> GetCollection(GameContext context)
     {
-        return _node.CardLoc(context).cardList.AllCards();
+        return _node.CardLoc(context).AllCards();
     }
 }

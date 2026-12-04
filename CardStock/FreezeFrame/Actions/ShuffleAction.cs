@@ -11,7 +11,7 @@ namespace CardStock.FreezeFrame.Actions
 
         public override Dictionary<string, object> Execute(bool inChoice = false)
         {
-            foreach (Card c in location.cardList.AllCards())
+            foreach (Card c in location.AllCards())
             {
                 unshuffled.Add(c);
             }

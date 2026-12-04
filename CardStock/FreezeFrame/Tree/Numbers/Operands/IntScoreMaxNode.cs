@@ -21,7 +21,7 @@ public class IntScoreMaxNode : IntNode
         var maximum = -1;
         var scoring = _scoring.GetStorage(context).Get();
 
-        foreach (var item in _location.CardLoc(context).cardList.AllCards())
+        foreach (var item in _location.CardLoc(context).AllCards())
         {
             maximum = Math.Max(maximum, scoring.GetScore(item));
         }

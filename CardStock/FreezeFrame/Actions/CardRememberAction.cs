@@ -33,9 +33,7 @@ namespace CardStock.FreezeFrame.Actions
                 data["destination"] = new Dictionary<string, object>
                 {
                     ["location"] = endLocation.cardList.ToJSON(),
-                    ["index"] = endLocation.locIdentifier == CardLocTypes.NUMBER ? endLocation.locid :
-                                    endLocation.locIdentifier == CardLocTypes.BOTTOM ? 0 :
-                                    endLocation.cardList.Count
+                    ["index"] = endLocation.locIdentifier == CardLocTypes.NUMBER ? endLocation.locid : endLocation.locIdentifier == CardLocTypes.BOTTOM ? 0 : endLocation.Count()
                 };
             }
 

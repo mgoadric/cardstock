@@ -1,3 +1,4 @@
+using CardStock.FreezeFrame.Reference;
 using CardStock.CardEngine;
 
 namespace CardStock.FreezeFrame.Tree.Cards.Storage;
@@ -21,7 +22,7 @@ public class CardStorageVarNode(string key) : CardLocNode
     public CardLocReference FromList(List<Card> cards)
     {
         CardCollection mycards = new(CCType.VIRTUAL, cards);
-        var fancy = new CardLocReference()
+        var fancy = new BaseCardLocReference()
         {
             cardList = mycards,
 #if DEBUGGING

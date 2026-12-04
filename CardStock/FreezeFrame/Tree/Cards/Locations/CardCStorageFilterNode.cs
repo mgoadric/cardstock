@@ -1,3 +1,4 @@
+using CardStock.FreezeFrame.Reference;
 using CardStock.CardEngine;
 using CardStock.FreezeFrame.Tree.Booleans;
 
@@ -27,7 +28,7 @@ public class CardCStorageFilterNode(CardListNode cards, BooleanNode conditional,
             context.RemoveVariable(_key);
         }
 
-        var fancy = new CardLocReference()
+        var fancy = new BaseCardLocReference()
         {
             cardList = cList,
 #if DEBUGGING

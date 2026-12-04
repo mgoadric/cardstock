@@ -139,7 +139,7 @@ namespace CardStock.FreezeFrame
                     if (temptype == CCType.VIRTUAL)
                     {
                         CardCollection ccclone = clr.cardList.EmptyClone();
-                        foreach (Card oldc in clr.cardList.AllCards())
+                        foreach (Card oldc in clr.AllCards())
                         {
                             ccclone.Add(newgame.sourceDeck[oldc.back][oldc.id]);
                         }

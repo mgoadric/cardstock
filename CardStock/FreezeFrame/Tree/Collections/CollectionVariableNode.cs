@@ -17,7 +17,7 @@ public class CollectionVariableNode : CollectionNode
 
         return value switch
         {
-            CardLocReference clr => clr.cardList.AllCards(),
+            CardLocReference clr => clr.AllCards(),
             CardLocReference[] clrs => clrs,
             string[] sa => sa,
             List<CardLocReference> clocr => clocr,

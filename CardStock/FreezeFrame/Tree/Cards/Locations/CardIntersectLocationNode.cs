@@ -1,3 +1,4 @@
+using CardStock.FreezeFrame.Reference;
 using CardStock.CardEngine;
 
 namespace CardStock.FreezeFrame.Tree.Cards.Locations;
@@ -20,7 +21,7 @@ public class CardIntersectLocationNode(CardLocsNode locations, int length) : Car
 #if DEBUGGING
             name += locs.name + " ";
 #endif
-            foreach (var card in locs.cardList.AllCards())
+            foreach (var card in locs.AllCards())
             {
                 if (cardCount.ContainsKey(card))
                 {
@@ -46,7 +47,7 @@ public class CardIntersectLocationNode(CardLocsNode locations, int length) : Car
         name = name[..^1];
 #endif
 
-        var fancy = new CardLocReference()
+        var fancy = new BaseCardLocReference()
         {
             cardList = temp,
 #if DEBUGGING

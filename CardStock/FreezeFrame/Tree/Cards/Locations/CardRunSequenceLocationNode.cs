@@ -1,3 +1,4 @@
+using CardStock.FreezeFrame.Reference;
 using System.Diagnostics;
 using CardStock.CardEngine;
 using CardStock.FreezeFrame.Tree.Numbers;
@@ -18,7 +19,7 @@ public class CardRunSequenceLocationNode(CardLocNode location, PointStorageNode 
         var scoring = points.Get();
 
         int minSize = _minSize.GetInt(context);
-        int numcards = locs.cardList.AllCards().Count();
+        int numcards = locs.AllCards().Count();
         var best = new CardCollection(CCType.VIRTUAL);
         var comp = new CardComparer()
         {
@@ -27,11 +28,11 @@ public class CardRunSequenceLocationNode(CardLocNode location, PointStorageNode 
 
         for (int i = minSize; i < numcards + 1; i++)
         {
-            var sortcards = locs.cardList.AllCards().ToArray()[(numcards - i)..];
+            var sortcards = locs.AllCards().ToArray()[(numcards - i)..];
 
             if (_bottom)
             {
-                sortcards = locs.cardList.AllCards().ToArray()[..i];
+                sortcards = locs.AllCards().ToArray()[..i];
             }
             Array.Sort(sortcards, comp);
             var current = new CardCollection(CCType.VIRTUAL);
@@ -62,7 +63,7 @@ public class CardRunSequenceLocationNode(CardLocNode location, PointStorageNode 
                 Debug.WriteLine("Found a run!");
             }
         }
-        var fancy = new CardLocReference()
+        var fancy = new BaseCardLocReference()
         {
             cardList = best,
 #if DEBUGGING

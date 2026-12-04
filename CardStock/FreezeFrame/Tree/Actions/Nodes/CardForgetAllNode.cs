@@ -13,7 +13,7 @@ public class CardForgetAllNode(CardLocNode node, CardForgetNode action) : MultiG
         GameActionCollection collection = new();
 
         var loc = _node.CardLoc(context);
-        int idx = loc.cardList.Count;
+        int idx = loc.Count();
 
         for (int i = 0; i < idx; i++)
         {

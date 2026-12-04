@@ -57,12 +57,13 @@ namespace CardStock.FreezeFrame.Actions
                     }
 
                     Queue<Card> temp = new();
-                    foreach (var card in startLocation.cardList.AllCards())
+                    foreach (var card in startLocation.AllCards())
                     {
                         temp.Enqueue(card);
                     }
                     startLocation.cardList.Clear();
-                    foreach (var card in endLocation.cardList.AllCards())
+
+                    foreach (var card in endLocation.AllCards())
                     {
                         startLocation.cardList.Add(card);
                         card.Owner = startLocation.cardList;
@@ -71,6 +72,7 @@ namespace CardStock.FreezeFrame.Actions
                             script?.AddToMovementFile(endLocation.cardList, startLocation.cardList);
                         }
                     }
+
                     endLocation.cardList.Clear();
                     foreach (var card in temp)
                     {
@@ -106,7 +108,7 @@ namespace CardStock.FreezeFrame.Actions
                             if (startLocation.cardList.type == CCType.VISIBLE && (endLocation.cardList.type == CCType.INVISIBLE || endLocation.cardList.type == CCType.HIDDEN))
                             {
                                 //Console.WriteLine("Hiding a card that is known!!! " + startLocation.cardList.name + " -> " + endLocation.cardList.name);
-                                foreach (var card in endLocation.cardList.AllCards())
+                                foreach (var card in endLocation.AllCards())
                                 {
                                     endLocation.cardList.AddKnown(card);
                                 }
@@ -114,7 +116,7 @@ namespace CardStock.FreezeFrame.Actions
                             if (endLocation.cardList.type == CCType.VISIBLE && (startLocation.cardList.type == CCType.INVISIBLE || startLocation.cardList.type == CCType.HIDDEN))
                             {
                                 //Console.WriteLine("Hiding a card that is known!!! " + startLocation.cardList.name + " -> " + endLocation.cardList.name);
-                                foreach (var card in startLocation.cardList.AllCards())
+                                foreach (var card in startLocation.AllCards())
                                 {
                                     startLocation.cardList.AddKnown(card);
                                 }
@@ -140,7 +142,7 @@ namespace CardStock.FreezeFrame.Actions
 #if DEBUGGING
                 Debug.WriteLine(startLocation.name);
 #endif
-                foreach (var card in startLocation.cardList.AllCards())
+                foreach (var card in startLocation.AllCards())
                 {
                     Debug.WriteLine(card);
                 }
@@ -153,12 +155,12 @@ namespace CardStock.FreezeFrame.Actions
             if (complete)
             {
                 Queue<Card> temp = new();
-                foreach (var card in startLocation.cardList.AllCards())
+                foreach (var card in startLocation.AllCards())
                 {
                     temp.Enqueue(card);
                 }
                 startLocation.cardList.Clear();
-                foreach (var card in endLocation.cardList.AllCards())
+                foreach (var card in endLocation.AllCards())
                 {
                     startLocation.cardList.Add(card);
                     card.Owner = startLocation.cardList;

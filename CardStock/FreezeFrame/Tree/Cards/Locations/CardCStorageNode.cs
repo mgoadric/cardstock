@@ -1,3 +1,4 @@
+using CardStock.FreezeFrame.Reference;
 using CardStock.FreezeFrame.Tree.Numbers;
 
 namespace CardStock.FreezeFrame.Tree.Cards.Locations;
@@ -13,7 +14,7 @@ public class CardCStorageNode(CardLocNode location, IntNode? intNode, CardLocTyp
 
         if (_int is not null)
         {
-            var fancy = new CardLocReference()
+            var fancy = new BaseCardLocReference()
             {
                 cardList = loc.cardList,
                 locIdentifier = CardLocTypes.NUMBER,
@@ -27,7 +28,7 @@ public class CardCStorageNode(CardLocNode location, IntNode? intNode, CardLocTyp
         }
         else
         {
-            var fancy = new CardLocReference()
+            var fancy = new BaseCardLocReference()
             {
                 cardList = loc.cardList,
                 locIdentifier = _resort,

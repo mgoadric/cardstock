@@ -1,3 +1,4 @@
+using CardStock.FreezeFrame.Reference;
 using CardStock.CardEngine;
 using CardStock.FreezeFrame.Tree.Game;
 using CardStock.FreezeFrame.Tree.Strings;
@@ -21,7 +22,7 @@ public class CardCStorageIndexedNode(OwnerNode<Owner> owner, StringNode name, CC
 
         foreach (CardCollection cc in bins)
         {
-            ret[i] = new CardLocReference()
+            ret[i] = new BaseCardLocReference()
             {
                 cardList = cc,
 #if DEBUGGING

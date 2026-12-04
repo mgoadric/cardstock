@@ -21,7 +21,7 @@ public sealed class IntSumScoreNode : IntNode
         var scoring = _scoring.GetStorage(context).Get();
         var total = 0;
 
-        foreach (var item in _collection.CardLoc(context).cardList.AllCards())
+        foreach (var item in _collection.CardLoc(context).AllCards())
         {
             total += scoring.GetScore(item);
         }

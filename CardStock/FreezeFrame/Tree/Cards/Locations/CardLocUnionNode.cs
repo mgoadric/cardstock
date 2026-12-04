@@ -1,3 +1,4 @@
+using CardStock.FreezeFrame.Reference;
 using CardStock.CardEngine;
 
 namespace CardStock.FreezeFrame.Tree.Cards.Locations;
@@ -20,7 +21,7 @@ public class CardLocUnionNode(CardLocsNode locations) : CardLocNode
             name += locs.name + " ";
 #endif
 
-            foreach (var card in locs.cardList.AllCards())
+            foreach (var card in locs.AllCards())
             {
                 temp.Add(card);  // TODO Should this check for duplicates???
             }
@@ -30,7 +31,7 @@ public class CardLocUnionNode(CardLocsNode locations) : CardLocNode
         name = name[..^1];
 #endif
 
-        var fancy = new CardLocReference()
+        var fancy = new BaseCardLocReference()
         {
             cardList = temp,
 #if DEBUGGING

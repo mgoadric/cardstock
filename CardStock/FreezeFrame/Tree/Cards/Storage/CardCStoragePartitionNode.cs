@@ -1,3 +1,4 @@
+using CardStock.FreezeFrame.Reference;
 using CardStock.CardEngine;
 using CardStock.FreezeFrame.Tree.Strings;
 
@@ -18,7 +19,7 @@ public class CardCStoragePartitionNode(CardLocsNode locations, StringNode _key) 
 
         foreach (var stor in allLocs)
         {
-            foreach (var card in stor.cardList.AllCards())
+            foreach (var card in stor.AllCards())
             {
                 var attr = card.ReadAttribute(attrKey);
                 if (!partition.TryGetValue(attr, out CardCollection? value))
@@ -37,7 +38,7 @@ public class CardCStoragePartitionNode(CardLocsNode locations, StringNode _key) 
         count = 0;
         foreach (KeyValuePair<string, CardCollection> kvp in partition)
         {
-            returnList[count] = new CardLocReference()
+            returnList[count] = new BaseCardLocReference()
             {
                 cardList = kvp.Value,
 #if DEBUGGING

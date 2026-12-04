@@ -13,13 +13,13 @@ namespace CardStock.CardEngine
         public string name;
         public CCType type;
         public CardStorage owner;
-        private List<Card> cards = new(4);
-        private readonly HashSet<Card> knownCards = new(4);
-        private readonly Dictionary<string, HashSet<Card>> percievedCards = new(4);
+        private List<Card> cards;
+        private HashSet<Card>? knownCards;
 
         public CardCollection(CCType type)
         {
             this.type = type;
+            cards = new(4);
         }
 
         public CardCollection(CCType type, List<Card> cards)
@@ -51,10 +51,15 @@ namespace CardStock.CardEngine
             cards.Add(c);
         }
 
-        // Trying to add some memory to the engine
         public void AddKnown(Card c)
         {
+            if (knownCards is null)
+            {
+                knownCards = new(4);
+            }
+
             knownCards.Add(c);
+
             if (knownCards.Count > cards.Count)
             {
                 Console.WriteLine(knownCards.Count + ">" + cards.Count);
@@ -74,28 +79,28 @@ namespace CardStock.CardEngine
             }
         }
 
-        // wiping memory
         public void ClearKnown()
         {
-            if (knownCards.Count != 0)
+            if (knownCards is not null && knownCards.Count != 0)
             {
                 knownCards.Clear();
             }
         }
 
-        // wiping memory
         public void RemoveKnown(Card c)
         {
-            knownCards.Remove(c);
+            knownCards?.Remove(c);
         }
 
         public IEnumerable<Card> AllKnownCards()
         {
-            return knownCards;
+            if (knownCards is not null) return knownCards;
+            return Enumerable.Empty<Card>();
         }
 
         public int KnownCount()
         {
+            if (knownCards is null) return 0;
             return knownCards.Count;
         }
 
@@ -138,7 +143,6 @@ namespace CardStock.CardEngine
                 return cards.Last();
             }
             throw new InvalidOperationException();
-            //return null;
         }
 
         public Card Remove()
@@ -177,7 +181,7 @@ namespace CardStock.CardEngine
         public void Shuffle(Random random)
         {
             int n = cards.Count;
-            
+
             while (n > 1)
             {
                 n--;

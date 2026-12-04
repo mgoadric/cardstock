@@ -1,3 +1,4 @@
+using CardStock.FreezeFrame.Reference;
 using CardStock.CardEngine;
 using CardStock.FreezeFrame.Tree.Numbers;
 using CardStock.FreezeFrame.Tree.Storage;
@@ -18,7 +19,7 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
         int minSize = _minSize.GetInt(context);
 
         var returnList = new List<CardLocReference>();
-        var sortcards = locs.cardList.AllCards().ToArray();
+        var sortcards = locs.AllCards().ToArray();
         Array.Sort(sortcards, new CardComparer()
         {
             scoring = points.Get(),
@@ -70,7 +71,7 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
                         if (c.Count < minSize)
                             continue;
 
-                        returnList.Add(new CardLocReference
+                        returnList.Add(new BaseCardLocReference
                         {
                             cardList = c.DeepCopy(),
 #if DEBUGGING
@@ -92,7 +93,7 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
                     if (c.Count < minSize)
                         continue;
 
-                    returnList.Add(new CardLocReference
+                    returnList.Add(new BaseCardLocReference
                     {
                         cardList = c,
 #if DEBUGGING
@@ -126,7 +127,7 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
             if (c.Count < minSize)
                 continue;
 
-            returnList.Add(new CardLocReference
+            returnList.Add(new BaseCardLocReference
             {
                 cardList = c,
 #if DEBUGGING
