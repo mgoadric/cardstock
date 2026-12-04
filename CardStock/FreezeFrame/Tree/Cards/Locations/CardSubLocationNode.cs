@@ -28,9 +28,10 @@ public class CardSubLocationNode(CCType visibility, OwnerNode<Owner> owner, Stri
         string key = _key.GetString(context);
         int index = _index.GetInt(context);
 
-        if (_cache is not null && _cache.Index == index && _key is StringLiteralNode)
+        var cache = _cache;
+        if (cache is not null && cache.Index == index && _key is StringLiteralNode)
         {
-            return _cache.Name;
+            return cache.Name;
         }
 
         string name = key + CardStorage.delimiter + index;

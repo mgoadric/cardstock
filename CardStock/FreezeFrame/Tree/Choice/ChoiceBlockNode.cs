@@ -62,7 +62,7 @@ public class ChoiceBlockNode(IReadOnlyList<ChoiceNode> condacts) : IGameNode
                 }
             }
 
-            if (state.Data.Count > 0)
+            if (state.Data.Count > 0 && context.Script() is not null)
             {
                 var td = state.Data.ToList();
                 td.Reverse();

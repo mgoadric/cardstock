@@ -50,27 +50,33 @@ namespace CardStock.FreezeFrame.Actions
 
         public override Dictionary<string, object> Execute(bool inChoice = false)
         {
-            var data = new Dictionary<string, object>
-            {
-                ["action"] = prefix
-            };
             cardToMove = startLocation.Get();
             owner = cardToMove.Owner;
             ownerIndex = owner.IndexOf(cardToMove);
-            if (!inChoice)
+
+            var data = Empty;
+
+            if (script is not null)
             {
-                data["card"] = cardToMove.ToJSON();
+                data = new Dictionary<string, object>
+                {
+                    ["action"] = prefix
+                };
+                if (!inChoice)
+                {
+                    data["card"] = cardToMove.ToJSON();
+                }
+                data["origin"] = new Dictionary<string, object>
+                {
+                    ["location"] = owner.ToJSON(),
+                    ["index"] = ownerIndex
+                };
+                data["destination"] = new Dictionary<string, object>
+                {
+                    ["location"] = endLocation.cardList.ToJSON(),
+                    ["index"] = endLocation.locIdentifier == CardLocTypes.NUMBER ? endLocation.locid : endLocation.locIdentifier == CardLocTypes.BOTTOM ? 0 : endLocation.Count()
+                };
             }
-            data["origin"] = new Dictionary<string, object>
-            {
-                ["location"] = owner.ToJSON(),
-                ["index"] = owner.IndexOf(cardToMove)
-            };
-            data["destination"] = new Dictionary<string, object>
-            {
-                ["location"] = endLocation.cardList.ToJSON(),
-                ["index"] = endLocation.locIdentifier == CardLocTypes.NUMBER ? endLocation.locid : endLocation.locIdentifier == CardLocTypes.BOTTOM ? 0 : endLocation.Count()
-            };
 
             cardToMove = startLocation.Remove();
             owner = cardToMove.Owner;
@@ -100,22 +106,22 @@ namespace CardStock.FreezeFrame.Actions
                         }
                         else
                         {
-                            //Console.WriteLine("Clearing out " + startLocation.cardList.name);
                             owner.ClearKnown();
                         }
 
-                        if (GameSimulator.exp.imperfectLevel >= ImperfectLevel.PASSED)
+                        /*if (GameSimulator.exp.imperfectLevel >= ImperfectLevel.PASSED)
                         {
                             if (endLocation.cardList.type == CCType.INVISIBLE || endLocation.cardList.type == CCType.HIDDEN)
                             {
                                 //endLocation.cardList.AddPerceived(owner.owner.owner, cardToMove);
                             }
-                        }
+                        }*/
                     }
                 }
             }
 
             complete = true;
+
             return data;
         }
 
