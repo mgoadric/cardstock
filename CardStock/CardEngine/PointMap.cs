@@ -1,6 +1,6 @@
 namespace CardStock.CardEngine
 {
-    public readonly struct PointMap : ICloneable
+    public readonly struct PointMap : ICloneable, PointTable
     {
 
         private readonly Dictionary<string, Dictionary<string, int>> pointLookups;

@@ -8,9 +8,9 @@ namespace CardStock.FreezeFrame.Tree.Numbers.Operands;
 public class IntScoreMaxNode : IntNode
 {
     private readonly CardLocNode _location;
-    private readonly StorageNode<PointMap> _scoring;
+    private readonly PointStorageNode _scoring;
 
-    public IntScoreMaxNode(CardLocNode collection, StorageNode<PointMap> scoring)
+    public IntScoreMaxNode(CardLocNode collection, PointStorageNode scoring)
     {
         _location = collection;
         _scoring = scoring;

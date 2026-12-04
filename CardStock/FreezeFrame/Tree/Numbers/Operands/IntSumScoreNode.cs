@@ -8,9 +8,9 @@ namespace CardStock.FreezeFrame.Tree.Numbers.Operands;
 public sealed class IntSumScoreNode : IntNode
 {
     private readonly CardLocNode _collection;
-    private readonly StorageNode<PointMap> _scoring;
+    private readonly PointStorageNode _scoring;
 
-    public IntSumScoreNode(CardLocNode collection, StorageNode<PointMap> scoring)
+    public IntSumScoreNode(CardLocNode collection, PointStorageNode scoring)
     {
         _collection = collection;
         _scoring = scoring;

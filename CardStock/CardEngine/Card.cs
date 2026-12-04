@@ -64,10 +64,10 @@ namespace CardStock.CardEngine
             return value;
         }
     }
-    
-    public class CardComparer : IComparer
+
+    public class CardComparer(PointTable scoring) : IComparer
     {
-        public PointMap scoring;
+        private readonly PointTable scoring = scoring;
 
         public int Compare(object? x, object? y)
         {

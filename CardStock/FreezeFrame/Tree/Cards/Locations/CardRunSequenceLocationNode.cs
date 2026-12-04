@@ -24,10 +24,7 @@ public class CardRunSequenceLocationNode(CardLocNode location, PointStorageNode 
 
         List<Card> best = [];
 
-        var comp = new CardComparer()
-        {
-            scoring = points.Get(),
-        };
+        var comp = new CardComparer(points.Get());
 
         for (int i = minSize; i < numcards + 1; i++)
         {
@@ -60,7 +57,7 @@ public class CardRunSequenceLocationNode(CardLocNode location, PointStorageNode 
                     }
                 }
             }
-            
+
             if (complete)
             {
                 best = current;

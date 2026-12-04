@@ -22,7 +22,7 @@ public class ProcessPointsNode : ActionSupplierNode
         return null!;
     }
 
-    private SetAction<PointMap> _ProcessPoints(GameContext context)
+    private SetAction<PointTable> _ProcessPoints(GameContext context)
     {
         List<ValueTuple<string, string, int>> temp = [];
         var bin = _pointStorage.GetStorage(context);
@@ -48,7 +48,13 @@ public class ProcessPointsNode : ActionSupplierNode
             temp.Add(new ValueTuple<string, string, int>(k, v, reward));
         }
 
-        var setValue = new PointMap(temp, context.Game());
-        return new SetAction<PointMap>(bin.Storage, bin.Key, setValue, context.Script());
+        PointTable setValue = new PointMap(temp, context.Game());
+
+        return new SetAction<PointTable>(
+            bin.Storage,
+            bin.Key,
+            setValue,
+            context.Script()
+        );
     }
 }

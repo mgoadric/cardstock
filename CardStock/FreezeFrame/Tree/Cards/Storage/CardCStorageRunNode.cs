@@ -20,10 +20,7 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
 
         var returnList = new List<CardLocReference>();
         var sortcards = locs.AllCards().ToArray();
-        Array.Sort(sortcards, new CardComparer()
-        {
-            scoring = points.Get(),
-        });
+        Array.Sort(sortcards, new CardComparer(points.Get()));
 
         bool all = _mode == "all";
         bool largest = _mode == "largest";

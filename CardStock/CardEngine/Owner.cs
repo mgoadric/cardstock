@@ -19,7 +19,7 @@ namespace CardStock.CardEngine
 
         // Anyone can have their own pointmaps to localize card scoring. 
         // TODO Add this to Recycle
-        public DefaultStorage<PointMap> pointBins;
+        public DefaultStorage<PointTable> pointBins;
 
         // Set up four default dictionaries, one for each type of card
         // an Owner can have, VISIBLE, INVISIBLE, HIDDEN, and MEMORY
@@ -33,7 +33,7 @@ namespace CardStock.CardEngine
             // Use 0, "", and an empty PointMap for defaults
             intBins = new DefaultStorage<int>(0, this);
             stringBins = new DefaultStorage<string>("", this);
-            pointBins = new DefaultStorage<PointMap>(PointMap.Empty, this);
+            pointBins = new DefaultStorage<PointTable>(EmptyPointTable.EMPTY, this);
             cardBins = new CardStorage(this);
 
             // Record the name and id

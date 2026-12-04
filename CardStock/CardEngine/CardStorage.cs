@@ -8,13 +8,16 @@ namespace CardStock.CardEngine
         public const char delimiter = '_';
         // turn double lookup, since it was string before
         private readonly Dictionary<(CCType Type, string Key), CardCollection> dict = [];
+        // Lookup index by type: plain string keys use the fast non-randomized string comparer.
+        private readonly Dictionary<string, CardCollection>?[] byType = new Dictionary<string, CardCollection>?[6];
         public Owner owner = owner;
 
         public CardCollection this[CCType type, string key]
         {
             get
             {
-                if (dict.TryGetValue((type, key), out CardCollection? coll))
+                var bin = byType[(int)type] ??= [];
+                if (bin.TryGetValue(key, out CardCollection? coll))
                 {
                     return coll;
                 }
@@ -26,12 +29,14 @@ namespace CardStock.CardEngine
                 };
 
                 dict[(type, key)] = coll;
+                bin[key] = coll;
 
                 return coll;
             }
             set
             {
                 dict[(type, key)] = value;
+                (byType[(int)type] ??= [])[key] = value;
             }
         }
 
