@@ -2,6 +2,7 @@
 using CardStock.Evaluation;
 using CardStock.FreezeFrame;
 using CardStock.FreezeFrame.Actions;
+using CardStock.FreezeFrame.Tree;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -16,7 +17,7 @@ namespace CardStock.Players
         public Dictionary<Tuple<CardGame, int>, double> wins = [];
         public Dictionary<Tuple<CardGame, int>, Tuple<CardGame, int>[]> movestatetree = [];
         private CardGame privategame;
-        private GameIterator privateiterator;
+        private TreeIterator privateiterator;
 
         public override void Explore(List<string> allData)
         {
@@ -80,7 +81,7 @@ namespace CardStock.Players
 
             HashSet<Tuple<CardGame, int>> visitedstates = [];
             CardGame cg = privategame.Clone();
-            GameIterator gameIterator = privateiterator.Clone(cg);
+            TreeIterator gameIterator = privateiterator.Clone(cg);
             for (int j = 0; j < numPlayers; j++)
             {
                 cg.players[j].decision = null;
@@ -94,7 +95,7 @@ namespace CardStock.Players
             {
                 (List<GameActionCollection> allOptions, _) = gameIterator.BuildOptions();
                 int idx = cg.currentPlayer.Peek().idx;
-                Tuple<CardGame, int>[] movelist = null;
+                Tuple<CardGame, int>[]? movelist = null;
                 int c = 0;
                 if (expand)
                 {
@@ -141,7 +142,7 @@ namespace CardStock.Players
                 }
                 else { c = gameIterator.ProcessChoice(); }
 
-                CardGame savestate = gameIterator.game.Clone();
+                CardGame savestate = gameIterator.Game.Clone();
 
                 // Stateandplayer is Tuple with state after move, and the idx of the player who made the move
                 Tuple<CardGame, int> stateandplayer = Tuple.Create<CardGame, int>(savestate, idx);
@@ -152,7 +153,7 @@ namespace CardStock.Players
                     expand = false;
                     plays[stateandplayer] = 0;
                     wins[stateandplayer] = 0;
-                    movelist[c] = stateandplayer;
+                    movelist?[c] = stateandplayer;
                 }
                 visitedstates.Add(stateandplayer);
             }
@@ -161,6 +162,7 @@ namespace CardStock.Players
             // where the winner is rank 0 for either min/max games.
             var results = gameIterator.ProcessScore();
             var mult = gameIterator.ProcessDirection();
+
             double[] inverseRankSum = new double[numPlayers];
 
             for (int j = 0; j < results.Length; j++)

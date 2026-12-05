@@ -2,6 +2,7 @@
 using CardStock.FreezeFrame;
 using CardStock.Evaluation;
 using CardStock.FreezeFrame.Actions;
+using CardStock.FreezeFrame.Tree;
 
 namespace CardStock.Players
 {
@@ -38,7 +39,7 @@ namespace CardStock.Players
                 moveScores[i] = new double[numChoices];
                 moveRanks[i] = new double[numChoices];
                 moveWins[i] = new double[numChoices];
-            }        
+            }
             // FOR DEBUGGING    
             //int[] choiceplays = new int[numChoices];
             /*Console.WriteLine("Choices explored...");
@@ -88,7 +89,7 @@ namespace CardStock.Players
             //Console.WriteLine("******Sim:" + sim);
             HashSet<Tuple<CardGame, int, int>> visitedstates = [];
 
-            (CardGame cg, GameIterator gameIterator) = perspective.GetPrivateGame();
+            (CardGame cg, TreeIterator gameIterator) = perspective.GetPrivateGame();
             cg.WipePlayers();
 
             bool expand = true;
@@ -101,11 +102,11 @@ namespace CardStock.Players
             while (!gameIterator.AdvanceToChoice())
             {
                 // Should be loop that stops when you hit GameSimulator.CHOICELIMIT
-                if (depth > GameSimulator.CHOICELIMIT)
+                if (depth > GameThreadPool.CHOICELIMIT)
                 {
                     break;
                 }
-                
+
                 if (expand)
                 {
                     //Console.WriteLine("Expanding");

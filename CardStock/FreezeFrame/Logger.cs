@@ -39,11 +39,12 @@ namespace CardStock.FreezeFrame
         private readonly string fileJSON;
         private readonly Experiment exp;
 
-        public Logger(string? fileName, Experiment exp)
+        public Logger(string fileName, Experiment exp)
         {
             this.fileName = fileName;
             this.fileJSON = this.fileName + ".json";
             this.exp = exp;
+            Directory.CreateDirectory(Path.GetDirectoryName(fileJSON)!);
 
             Queue(() =>
             {
@@ -225,7 +226,22 @@ namespace CardStock.FreezeFrame
 
         public static void Start()
         {
-            writeThread.Start();
+            // Safe to call more than once (e.g. when running every game in one process).
+            lock (queue)
+            {
+                if (writeThread.Status == TaskStatus.Created)
+                {
+                    writeThread.Start();
+                }
+            }
+        }
+
+        // Block until everything queued so far has been written, without shutting the writer down.
+        public static void Flush()
+        {
+            using var done = new ManualResetEventSlim(false);
+            queue.Add(() => done.Set());
+            done.Wait();
         }
 
         public static void Finish()

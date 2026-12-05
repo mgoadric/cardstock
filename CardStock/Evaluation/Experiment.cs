@@ -9,9 +9,10 @@ namespace CardStock.Evaluation
         public required int NumGames;
         public required List<PlayerType> Players;
 
-        public bool Logging = true;
-        public int numSamples = 1000; // rollouts per move
-        public int numTests = 10; // determinizations
+        public bool Logging = false;
+        public int numSamples = 10; // determinizations
+        public int numTests = 1000; // roll outs per move
+        public long Seed = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
         public ImperfectLevel imperfectLevel = ImperfectLevel.PRIVATE;
 

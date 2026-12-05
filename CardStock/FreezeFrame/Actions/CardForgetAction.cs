@@ -8,7 +8,7 @@ namespace CardStock.FreezeFrame.Actions
         private readonly CardLocReference location;
         private readonly CardCollection notforgotten;
 
-        public CardForgetAction(CardLocReference loc, Logger script) : base("forget", script)
+        public CardForgetAction(CardLocReference loc, Logger? script) : base("forget", script)
         {
             if (loc.cardList.type == CCType.MEMORY)
             {
@@ -17,7 +17,9 @@ namespace CardStock.FreezeFrame.Actions
             }
             else
             {
+#if DEBUGGING
                 Debug.WriteLine(loc.name);
+#endif
                 throw new InvalidOperationException();
             }
         }
@@ -35,10 +37,13 @@ namespace CardStock.FreezeFrame.Actions
         {
             location.Add(notforgotten.Remove());
         }
+
+#if DEBUGGING
         public override string ToString()
         {
             return "CardForgetAction: To be removed: " + location.name;
         }
+#endif
     }
 
 }

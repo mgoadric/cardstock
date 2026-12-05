@@ -1,8 +1,8 @@
 using CardStock.CardEngine;
 using System.Diagnostics;
 
-namespace CardStock.FreezeFrame{
-
+namespace CardStock.FreezeFrame
+{
     public enum CardLocTypes
     {
         TOP, BOTTOM, UNDEFINED, NUMBER
@@ -10,11 +10,20 @@ namespace CardStock.FreezeFrame{
 
     public class CardLocReference
     {
+        public static long itemsTotal = 0;
+
+        public CardLocReference()
+        {
+            Interlocked.Add(ref itemsTotal, 1);
+        }
+
         public required CardCollection cardList;
         // Can't remember why we need the default -1 here...
         public CardLocTypes locIdentifier = CardLocTypes.UNDEFINED;
         public int locid;
+#if DEBUGGING
         public required string name;
+#endif
 
         public CardLocReference ShallowCopy()
         {
@@ -23,7 +32,9 @@ namespace CardStock.FreezeFrame{
                 cardList = cardList.ShallowCopy(),
                 locIdentifier = locIdentifier,
                 locid = locid,
+#if DEBUGGING
                 name = name + " - Copy",
+#endif
             };
             return loc;
         }
@@ -59,7 +70,11 @@ namespace CardStock.FreezeFrame{
                 case CardLocTypes.TOP:
                     if (cardList.Count == 0)
                     {
+#if DEBUGGING
                         Console.Write(name + " is empty??");
+#else
+                        Console.WriteLine("card list is empty??");
+#endif
                     }
                     return cardList.Peek();
                 case CardLocTypes.BOTTOM:
@@ -142,5 +157,5 @@ namespace CardStock.FreezeFrame{
             }
             return false;
         }
-    }	
+    }
 }

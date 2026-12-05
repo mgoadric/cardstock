@@ -2,12 +2,12 @@ using CardStock.CardEngine;
 
 namespace CardStock.FreezeFrame.Actions
 {
-    
+
     public class CardRememberAction : GameAction
     {
         readonly CardLocReference startLocation;
         readonly CardLocReference endLocation;
-        public CardRememberAction(CardLocReference start, CardLocReference end, Logger script) : base("remember", script)
+        public CardRememberAction(CardLocReference start, CardLocReference end, Logger? script) : base("remember", script)
         {
             startLocation = start;
             endLocation = end;
@@ -25,20 +25,23 @@ namespace CardStock.FreezeFrame.Actions
             if (script is not null)
             {
                 data["action"] = prefix;
-                data["origin"] = new Dictionary<string, object> {
+                data["origin"] = new Dictionary<string, object>
+                {
                     ["location"] = owner.ToJSON(),
                     ["index"] = owner.IndexOf(cardToCopy)
                 };
-                data["destination"] = new Dictionary<string, object> {
+                data["destination"] = new Dictionary<string, object>
+                {
                     ["location"] = endLocation.cardList.ToJSON(),
-                    ["index"] = endLocation.locIdentifier == CardLocTypes.NUMBER ? endLocation.locid : 
+                    ["index"] = endLocation.locIdentifier == CardLocTypes.NUMBER ? endLocation.locid :
                                     endLocation.locIdentifier == CardLocTypes.BOTTOM ? 0 :
-                                    endLocation.cardList.Count 
+                                    endLocation.cardList.Count
                 };
             }
 
             endLocation.Add(cardToCopy);
-            if (!inChoice) {
+            if (!inChoice)
+            {
                 script?.AddToMovementFile(cardToCopy.Owner, endLocation.cardList);
             }
             return data;
@@ -47,10 +50,13 @@ namespace CardStock.FreezeFrame.Actions
         {
             endLocation.Remove();
         }
+
+#if DEBUGGING
         public override string ToString()
         {
             return "CardRememberAction: Starting loaction: " + startLocation.name + "; Ending location: " + endLocation.name;
         }
+#endif
     }
 
 
