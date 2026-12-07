@@ -16,16 +16,20 @@ namespace CardStock.FreezeFrame.Actions
         public Card cardToMove;
         public bool actualloc;
         public int ownerIndex;
-        public CardMoveAction(CardLocReference start, CardLocReference end, Logger script) : base("move", script)
+        public CardMoveAction(CardLocReference start, CardLocReference end, Logger? script) : base("move", script)
         {
             if (start.cardList.type == CCType.MEMORY)
             {
+#if DEBUGGING
                 Debug.WriteLine("start is a mem loc " + start.name + ", " + end.name);
+#endif
                 throw new NotSupportedException();
             }
             if (start.cardList.type == CCType.VIRTUAL)
             {
+#if DEBUGGING
                 Debug.WriteLine("start is a virtual loc " + start.name + ", " + end.name);
+#endif
                 actualloc = true;
             }
             if (end.cardList.type == CCType.VIRTUAL || end.cardList.type == CCType.MEMORY)
@@ -40,7 +44,7 @@ namespace CardStock.FreezeFrame.Actions
             {
                 Console.WriteLine("error: attempting to move from empty location " + startLocation.ToString()); //TODO debug here
                 Console.WriteLine("moving to " + endLocation.ToString());
-                throw new Exception();                
+                throw new Exception();
             }
         }
 
@@ -53,18 +57,21 @@ namespace CardStock.FreezeFrame.Actions
             cardToMove = startLocation.Get();
             owner = cardToMove.Owner;
             ownerIndex = owner.IndexOf(cardToMove);
-            if (!inChoice) {
+            if (!inChoice)
+            {
                 data["card"] = cardToMove.ToJSON();
             }
-            data["origin"] = new Dictionary<string, object> {
+            data["origin"] = new Dictionary<string, object>
+            {
                 ["location"] = owner.ToJSON(),
                 ["index"] = owner.IndexOf(cardToMove)
             };
-            data["destination"] = new Dictionary<string, object> {
+            data["destination"] = new Dictionary<string, object>
+            {
                 ["location"] = endLocation.cardList.ToJSON(),
-                ["index"] = endLocation.locIdentifier == CardLocTypes.NUMBER ? endLocation.locid : 
+                ["index"] = endLocation.locIdentifier == CardLocTypes.NUMBER ? endLocation.locid :
                                 endLocation.locIdentifier == CardLocTypes.BOTTOM ? 0 :
-                                endLocation.cardList.Count 
+                                endLocation.cardList.Count
             };
 
             cardToMove = startLocation.Remove();
@@ -74,7 +81,8 @@ namespace CardStock.FreezeFrame.Actions
 
             Debug.WriteLine("Moved Card '" + cardToMove + " to " + endLocation);
 
-            if (!inChoice) {
+            if (!inChoice)
+            {
                 script?.AddToMovementFile(owner, endLocation.cardList);
 
                 // Track here to see if it moved from a visible to invisible location TODO
@@ -92,8 +100,8 @@ namespace CardStock.FreezeFrame.Actions
                         {
                             owner.RemoveKnown(cardToMove);
                         }
-                        else 
-                        {         
+                        else
+                        {
                             //Console.WriteLine("Clearing out " + startLocation.cardList.name);
                             owner.ClearKnown();
                         }
@@ -108,7 +116,7 @@ namespace CardStock.FreezeFrame.Actions
                     }
                 }
             }
-        
+
             complete = true;
             return data;
         }
@@ -117,7 +125,9 @@ namespace CardStock.FreezeFrame.Actions
         {
             if (complete)
             {
+#if DEBUGGING
                 Debug.WriteLine("Undoing FancyCardMoveAction. Putting back in: " + startLocation.name);
+#endif
                 var cardFound = endLocation.Remove();
                 if (cardFound != cardToMove)
                 {
@@ -139,10 +149,12 @@ namespace CardStock.FreezeFrame.Actions
                 throw new NotSupportedException();
             }
         }
+#if DEBUGGING
         public override string ToString()
         {
             return "CardMoveAction: StartLocation: " + startLocation.name + "; EndLocation: " + endLocation.name;
         }
+#endif
     }
 
 }

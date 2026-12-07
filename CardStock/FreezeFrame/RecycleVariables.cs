@@ -3,7 +3,7 @@ using System.Diagnostics;
 
 namespace CardStock.FreezeFrame
 {
-    class RecycleVariables
+    public class RecycleVariables
     {
         private Dictionary<string, object> vars;
 
@@ -23,11 +23,7 @@ namespace CardStock.FreezeFrame
 
         public object Get(string text)
         {
-            if (vars.TryGetValue(text, out object? value))
-            {
-                return value;
-            }
-            throw new Exception("Object " + text + " could not be found");
+            return vars[text];
         }
 
         public void Put(string k, object v)
@@ -36,10 +32,6 @@ namespace CardStock.FreezeFrame
         }
         public void Remove(string k)
         {
-            if (!vars.ContainsKey(k))
-            {
-                throw new KeyNotFoundException();
-            }
             vars.Remove(k);
         }
 
@@ -276,7 +268,7 @@ namespace CardStock.FreezeFrame
 
             return true;
         }
-        
+
         public override int GetHashCode() { return 0; }
     }
 }

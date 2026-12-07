@@ -2,13 +2,14 @@ using CardStock.CardEngine;
 
 namespace CardStock.FreezeFrame.Actions
 {
-    
-    public class CreateCardsAction : GameAction {
+
+    public class CreateCardsAction : GameAction
+    {
         readonly CardCollection location;
         readonly CardCollection before = new(CCType.VIRTUAL);
         readonly CardTree deck;
         readonly string name;
-        public CreateCardsAction(CardCollection loc, CardTree d, string n, CardGame cg, Logger script) : base("createcards", script)
+        public CreateCardsAction(CardCollection loc, CardTree d, string n, CardGame cg, Logger? script) : base("createcards", script)
         {
             location = loc;
             deck = d;
@@ -28,7 +29,7 @@ namespace CardStock.FreezeFrame.Actions
                 ["location"] = location.ToJSON()
             };
             //script?.WriteToJSON(data);
-                    
+
             script?.AddStart(location.MovementName());
             return data;
         }
@@ -40,9 +41,9 @@ namespace CardStock.FreezeFrame.Actions
                 location.Add(c);
             }
         }
-		public override string ToString()
-		{
+        public override string ToString()
+        {
             return "CreateCardsAction: " + "Location: " + location.name + "; Cards: " + location.AllCards();
-		}
+        }
     }
 }

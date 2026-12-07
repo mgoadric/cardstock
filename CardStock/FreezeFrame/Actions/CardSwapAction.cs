@@ -6,7 +6,7 @@ using CardStock.Players;
 
 namespace CardStock.FreezeFrame.Actions
 {
-    
+
     public class CardSwapAction : GameAction
     {
         public CardLocReference startLocation;
@@ -19,11 +19,13 @@ namespace CardStock.FreezeFrame.Actions
         public int endIdx;
         public bool actuallocStart;
         public bool actuallocEnd;
-        public CardSwapAction(CardLocReference start, CardLocReference end, Logger script) : base("swap", script)
+        public CardSwapAction(CardLocReference start, CardLocReference end, Logger? script) : base("swap", script)
         {
             if (start.cardList.type == CCType.MEMORY)
             {
+#if DEBUGGING
                 Console.WriteLine("start is a mem loc " + start.name + ", " + end.name);
+#endif
                 throw new NotSupportedException();
             }
             if (end.cardList.type == CCType.MEMORY)
@@ -34,7 +36,9 @@ namespace CardStock.FreezeFrame.Actions
 
             if (start.cardList.type == CCType.VIRTUAL)
             {
+#if DEBUGGING
                 Debug.WriteLine("start is a virtual loc " + start.name + ", " + end.name);
+#endif
                 actuallocStart = true;
             }
             if (end.cardList.type == CCType.VIRTUAL)
@@ -45,7 +49,8 @@ namespace CardStock.FreezeFrame.Actions
             startLocation = start;
             endLocation = end;
 
-            if (startLocation.Count() == 0 || endLocation.Count() == 0) {
+            if (startLocation.Count() == 0 || endLocation.Count() == 0)
+            {
 
                 Console.WriteLine("error: attempting to move from empty location " + startLocation.ToString()); //TODO debug here
                 Console.WriteLine("swapping to " + endLocation.ToString());
@@ -63,7 +68,8 @@ namespace CardStock.FreezeFrame.Actions
             startOwner = startCard.Owner;
             startIdx = startOwner.IndexOf(startCard);
             var first = new Dictionary<string, object>();
-            if (!inChoice) {
+            if (!inChoice)
+            {
                 first["card"] = startCard.ToJSON();
             }
             first["location"] = startOwner.ToJSON();
@@ -74,13 +80,14 @@ namespace CardStock.FreezeFrame.Actions
             endIdx = endOwner.IndexOf(endCard);
 
             var second = new Dictionary<string, object>();
-            if (!inChoice) {
+            if (!inChoice)
+            {
                 second["card"] = endCard.ToJSON();
             }
             second["location"] = endOwner.ToJSON();
             second["index"] = endIdx;
             data["second"] = second;
-            
+
 
             startCard = startLocation.Remove();
             endCard = endLocation.Remove();
@@ -99,7 +106,8 @@ namespace CardStock.FreezeFrame.Actions
                 endOwner.Add(startCard);
             }
 
-            if (!inChoice) {
+            if (!inChoice)
+            {
                 script?.AddToMovementFile(startOwner, endOwner);
                 script?.AddToMovementFile(endOwner, startOwner);
 
@@ -116,8 +124,8 @@ namespace CardStock.FreezeFrame.Actions
                         {
                             startOwner.RemoveKnown(startCard);
                         }
-                        else 
-                        {         
+                        else
+                        {
                             //Console.WriteLine("Clearing out " + startLocation.cardList.name);
                             startOwner.ClearKnown();
                         }
@@ -128,8 +136,8 @@ namespace CardStock.FreezeFrame.Actions
                         {
                             endOwner.RemoveKnown(startCard);
                         }
-                        else 
-                        {         
+                        else
+                        {
                             //Console.WriteLine("Clearing out " + startLocation.cardList.name);
                             endOwner.ClearKnown();
                         }
@@ -144,7 +152,7 @@ namespace CardStock.FreezeFrame.Actions
                         //Console.WriteLine("Hiding a card that is known!!! " + startLocation.cardList.name + " -> " + endLocation.cardList.name);
                         startLocation.cardList.AddKnown(startCard);
                     }
-                    
+
                 }
 
             }
@@ -180,10 +188,13 @@ namespace CardStock.FreezeFrame.Actions
                 throw new NotSupportedException();
             }
         }
+
+#if DEBUGGING
         public override string ToString()
         {
             return "CardSwapAction: StartLocation: " + startLocation.name + "; EndLocation: " + endLocation.name;
         }
+#endif
     }
 
 }

@@ -3,11 +3,14 @@ using CardStock.CardEngine;
 using CardStock.FreezeFrame;
 using CardStock.Evaluation;
 using CardStock.FreezeFrame.Actions;
+using CardStock.FreezeFrame.Tree;
 
 namespace CardStock.Players
 {
     public class PIPMCPlayer(Perspective perspective, DataCollector dc) : AIPlayer(perspective, dc)
     {
+        public static int explored = 0;
+        public static int choicesTotal = 0;
 
         private int[] completed;
 
@@ -15,11 +18,10 @@ namespace CardStock.Players
         private readonly double[][] moveScores = new double[perspective.NumberOfPlayers()][];
         private readonly double[][] moveWins = new double[perspective.NumberOfPlayers()][];
 
-        private readonly Tuple<CardGame, GameIterator>[] determinizations = new Tuple<CardGame, GameIterator>[dc.exp.numSamples];
+        private readonly Tuple<CardGame, TreeIterator>[] determinizations = new Tuple<CardGame, TreeIterator>[dc.exp.numSamples];
 
         public override void Explore(List<string> allData)
         {
-
             completed = new int[numChoices];
 
             for (int i = 0; i < numPlayers; i++)
@@ -35,14 +37,13 @@ namespace CardStock.Players
                 determinizations[det] = perspective.GetPrivateGame();
             }
 
-            // Flatten array into single Parallel call. Use math to unflatten. This allows a single Parallel.For call.
-            Parallel.For(0, dc.exp.numTests, i =>
+            for (int i = 0; i < dc.exp.numTests; i++)
             {
                 int det = i / numChoices % dc.exp.numSamples;
                 int move = i % numChoices;
 
                 RunSimulation(det, move);
-            });
+            }
         }
 
         public override int ChooseOption()
@@ -75,7 +76,7 @@ namespace CardStock.Players
         public void RunSimulation(int det, int move)
         {
             CardGame cg = determinizations[det].Item1.Clone();
-            GameIterator cloneContext = determinizations[det].Item2.Clone(cg);
+            TreeIterator cloneContext = determinizations[det].Item2.Clone(cg);
 
             // Make the chosen move
             (List<GameActionCollection> allOptions, _) = cloneContext.BuildOptions();
@@ -92,7 +93,7 @@ namespace CardStock.Players
             {
                 cloneContext.ProcessChoice();
                 count++;
-                if (count > GameSimulator.CHOICELIMIT)
+                if (count > GameThreadPool.CHOICELIMIT)
                 {
                     break;
                 }

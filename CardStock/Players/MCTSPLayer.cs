@@ -2,6 +2,7 @@
 using CardStock.FreezeFrame;
 using CardStock.Evaluation;
 using CardStock.FreezeFrame.Actions;
+using CardStock.FreezeFrame.Tree;
 
 namespace CardStock.Players
 {
@@ -10,7 +11,7 @@ namespace CardStock.Players
     {
         private readonly Dictionary<Tuple<CardGame, int, int>, NodeStats>[] stats = new Dictionary<Tuple<CardGame, int, int>, NodeStats>[dc.exp.numSamples];
         private readonly Dictionary<Tuple<CardGame, int, int>, NodeStats[]>[] movestatetree = new Dictionary<Tuple<CardGame, int, int>, NodeStats[]>[dc.exp.numSamples];
-        private readonly Tuple<CardGame, GameIterator>[] determinizations = new Tuple<CardGame, GameIterator>[dc.exp.numSamples];
+        private readonly Tuple<CardGame, TreeIterator>[] determinizations = new Tuple<CardGame, TreeIterator>[dc.exp.numSamples];
         private readonly NodeStats[][] choiceStats = new NodeStats[dc.exp.numSamples][];
 
         private double scoreMin = double.MaxValue;
@@ -28,13 +29,13 @@ namespace CardStock.Players
             }
 
             // GAME SIMULATIONS
-            Parallel.For(0, dc.exp.numSamples, det =>
+            for (int det = 0; det < dc.exp.numSamples; det++)
             {
                 for (int i = 0; i < dc.exp.numTests / dc.exp.numSamples; i++)
                 {
                     RunSimulation(det, i);
                 }
-            });
+            }
         }
 
         public override int ChooseOption()
@@ -48,7 +49,7 @@ namespace CardStock.Players
                 moveScores[i] = new double[numChoices];
                 moveRanks[i] = new double[numChoices];
                 moveWins[i] = new double[numChoices];
-            }            
+            }
             double[] choiceplays = new double[numChoices];
 
             for (int m = 0; m < numChoices; m++)
@@ -81,7 +82,8 @@ namespace CardStock.Players
             var (_, wmax) = MinMaxIdx(moveWins[perspective.GetIdx()]);
             var (_, max) = MinMaxIdx(choiceplays);
 
-            if (max != wmax) {
+            if (max != wmax)
+            {
                 Console.WriteLine("{0}", string.Join(", ", moveWins[perspective.GetIdx()]));
                 Console.WriteLine("{0}", string.Join(", ", choiceplays));
                 Console.WriteLine(perspective.GetIdx() + " choosing move " + max);
@@ -97,7 +99,7 @@ namespace CardStock.Players
             HashSet<Tuple<CardGame, int, int>> visitedstates = [];
 
             CardGame cg = determinizations[det].Item1.Clone();
-            GameIterator gameIterator = determinizations[det].Item2.Clone(cg);
+            TreeIterator gameIterator = determinizations[det].Item2.Clone(cg);
             cg.WipePlayers();
 
             bool expand = true;
@@ -110,11 +112,11 @@ namespace CardStock.Players
             while (!gameIterator.AdvanceToChoice())
             {
                 // Should be loop that stops when you hit GameSimulator.CHOICELIMIT
-                if (depth > GameSimulator.CHOICELIMIT)
+                if (depth > GameThreadPool.CHOICELIMIT)
                 {
                     break;
                 }
-                
+
                 if (expand)
                 {
                     // Each turn, need to check to see if we have enough information to make a move using UCB
