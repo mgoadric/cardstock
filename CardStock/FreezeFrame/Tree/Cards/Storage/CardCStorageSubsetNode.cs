@@ -10,16 +10,17 @@ public class CardCStorageSubsetNode(CardLocNode location) : CardLocsNode
     {
         var loc = _location.CardLoc(context);
 
-        // array for indexing
-        Card[] cards = loc.AllCards().ToArray();
+        // uids for indexing
+        int[] uids = loc.AllCards().IdsToArray();
+        CardSource source = context.Game().cardSource;
 
-        int cardCount = cards.Length;
+        int cardCount = uids.Length;
         uint subsetCount = (uint)(1 << cardCount) - 1;
         var returnList = new SubsetCardLocReference[subsetCount];
 
         for (uint i = 1; i <= subsetCount; i++)
         {
-            returnList[i - 1] = new SubsetCardLocReference(cards, i)
+            returnList[i - 1] = new SubsetCardLocReference(source, uids, i)
             {
 #if DEBUGGING
                 name = "{subset " + i + " from " + loc.name + "}"

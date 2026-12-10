@@ -14,17 +14,19 @@ public class CardSequenceLocationNode(CardLocNode location, IntNode count, bool 
     {
         var locs = _location.CardLoc(context);
         var count = _count.GetInt(context);
-        List<Card> temp = new(count * 2);
+        var cards = locs.AllCards();
+        int n = cards.Count;
+        List<int> ids = new(count * 2);
 
         for (int i = 0; i < count; i++)
         {
             if (_top)
             {
-                temp.Add(locs.AllCards().ElementAt(locs.Count() - i - 1));
+                ids.Add(cards.IdAt(n - i - 1));
             }
             else
             {
-                temp.Add(locs.AllCards().ElementAt(i));
+                ids.Add(cards.IdAt(i));
             }
         }
 
@@ -32,18 +34,18 @@ public class CardSequenceLocationNode(CardLocNode location, IntNode count, bool 
         {
             for (int i = 0; i < count; i++)
             {
-                temp.Add(locs.AllCards().ElementAt(locs.Count() - i - 1));
+                ids.Add(cards.IdAt(n - i - 1));
             }
         }
         else
         {
             for (int i = 0; i < count; i++)
             {
-                temp.Add(locs.AllCards().ElementAt(i));
+                ids.Add(cards.IdAt(i));
             }
         }
 
-        var fancy = new VirtualCardLocReference(temp)
+        var fancy = new VirtualCardLocReference(context.Game().cardSource, ids)
         {
 #if DEBUGGING
             name = "{SEQUENCE OF " + count + "}",

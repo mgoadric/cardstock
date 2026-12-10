@@ -18,21 +18,21 @@ namespace CardStock.FreezeFrame.Actions
         public int ownerIndex;
         public CardMoveAction(CardLocReference start, CardLocReference end, Logger? script) : base("move", script)
         {
-            if (start.cardList.type == CCType.MEMORY)
+            if (start.type == CCType.MEMORY)
             {
 #if DEBUGGING
                 Debug.WriteLine("start is a mem loc " + start.name + ", " + end.name);
 #endif
                 throw new NotSupportedException();
             }
-            if (start.cardList.type == CCType.VIRTUAL)
+            if (start.type == CCType.VIRTUAL)
             {
 #if DEBUGGING
                 Debug.WriteLine("start is a virtual loc " + start.name + ", " + end.name);
 #endif
                 actualloc = true;
             }
-            if (end.cardList.type == CCType.VIRTUAL || end.cardList.type == CCType.MEMORY)
+            if (end.type == CCType.VIRTUAL || end.type == CCType.MEMORY)
             {
                 Debug.WriteLine("end is not physical");
                 throw new NotSupportedException();
@@ -93,14 +93,14 @@ namespace CardStock.FreezeFrame.Actions
                 // Then record the invisible as the last known location.
                 if (GameSimulator.exp!.imperfectLevel >= ImperfectLevel.TAKEN)
                 {
-                    if (owner.type == CCType.VISIBLE && (endLocation.cardList.type == CCType.INVISIBLE || endLocation.cardList.type == CCType.HIDDEN))
+                    if (owner.type == CCType.VISIBLE && (endLocation.type == CCType.INVISIBLE || endLocation.type == CCType.HIDDEN))
                     {
                         //Console.WriteLine("Hiding a card that is known!!! " + startLocation.cardList.name + " -> " + endLocation.cardList.name);
                         endLocation.cardList.AddKnown(cardToMove);
                     }
                     if (owner.type == CCType.INVISIBLE || owner.type == CCType.HIDDEN)
                     {
-                        if (endLocation.cardList.type == CCType.VISIBLE)
+                        if (endLocation.type == CCType.VISIBLE)
                         {
                             owner.RemoveKnown(cardToMove);
                         }
@@ -111,7 +111,7 @@ namespace CardStock.FreezeFrame.Actions
 
                         /*if (GameSimulator.exp.imperfectLevel >= ImperfectLevel.PASSED)
                         {
-                            if (endLocation.cardList.type == CCType.INVISIBLE || endLocation.cardList.type == CCType.HIDDEN)
+                            if (endLocation.type == CCType.INVISIBLE || endLocation.type == CCType.HIDDEN)
                             {
                                 //endLocation.cardList.AddPerceived(owner.owner.owner, cardToMove);
                             }

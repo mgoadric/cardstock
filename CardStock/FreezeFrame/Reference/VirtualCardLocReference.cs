@@ -2,12 +2,15 @@ using CardStock.CardEngine;
 
 namespace CardStock.FreezeFrame.Reference;
 
-public class VirtualCardLocReference(List<Card> cards) : CardLocReference
+public class VirtualCardLocReference(CardSource source, List<int> ids) : CardLocReference
 {
-    private readonly List<Card> _cards = cards;
+    private readonly CardSource _source = source;
+    private readonly List<int> _ids = ids;
     private CardCollection? _cardList;
+    private IEnumerable<object>? _boxed;
 
-    public CardCollection cardList => _cardList ??= new CardCollection(CCType.VIRTUAL, _cards);
+    public CardCollection cardList => _cardList ??= new CardCollection(CCType.VIRTUAL, _source, _ids);
+    public CCType type => CCType.VIRTUAL;
     public CardLocTypes locIdentifier { get; set; } = CardLocTypes.UNDEFINED;
     public int locid { get; set; }
 
@@ -17,7 +20,7 @@ public class VirtualCardLocReference(List<Card> cards) : CardLocReference
 
     public CardLocReference ShallowCopy()
     {
-        return new VirtualCardLocReference(_cards)
+        return new VirtualCardLocReference(_source, _ids)
         {
             _cardList = _cardList,
             locIdentifier = locIdentifier,
@@ -28,22 +31,24 @@ public class VirtualCardLocReference(List<Card> cards) : CardLocReference
         };
     }
 
-    public int Count() => _cards.Count;
+    public int Count() => _ids.Count;
 
-    public IEnumerable<Card> AllCards() => _cards;
+    public CardView AllCards() => new(_source, _ids);
+
+    public IEnumerable<object> BoxedCards() => _boxed ??= AllCards();
 
     public void Add(Card c)
     {
         switch (locIdentifier)
         {
             case CardLocTypes.TOP:
-                _cards.Add(c);
+                _ids.Add(c.uid);
                 break;
             case CardLocTypes.BOTTOM:
-                _cards.Insert(0, c);
+                _ids.Insert(0, c.uid);
                 break;
             case CardLocTypes.NUMBER:
-                _cards.Insert(locid, c);
+                _ids.Insert(locid, c.uid);
                 break;
             default:
                 throw new InvalidOperationException("Adding to an UNDEFINED virtual loc ref");
@@ -54,9 +59,9 @@ public class VirtualCardLocReference(List<Card> cards) : CardLocReference
     {
         return locIdentifier switch
         {
-            CardLocTypes.TOP => _cards[^1],
-            CardLocTypes.BOTTOM => _cards.Count == 0 ? null! : _cards[0],
-            CardLocTypes.NUMBER => _cards[locid],
+            CardLocTypes.TOP => _source[_ids[^1]],
+            CardLocTypes.BOTTOM => _ids.Count == 0 ? null! : _source[_ids[0]],
+            CardLocTypes.NUMBER => _source[_ids[locid]],
             _ => throw new InvalidOperationException("Getting from an UNDEFINED virtual loc ref"),
         };
     }
@@ -65,14 +70,14 @@ public class VirtualCardLocReference(List<Card> cards) : CardLocReference
     {
         int idx = locIdentifier switch
         {
-            CardLocTypes.TOP => _cards.Count - 1,
+            CardLocTypes.TOP => _ids.Count - 1,
             CardLocTypes.BOTTOM => 0,
             CardLocTypes.NUMBER => locid,
             _ => throw new InvalidOperationException("Removing from an UNDEFINED virtual loc ref"),
         };
-        Card card = _cards[idx];
-        _cards.RemoveAt(idx);
-        return card;
+        int uid = _ids[idx];
+        _ids.RemoveAt(idx);
+        return _source[uid];
     }
 
     public Card Remove()
@@ -84,7 +89,7 @@ public class VirtualCardLocReference(List<Card> cards) : CardLocReference
 
     public void SetLocId(Card c)
     {
-        int idx = _cards.IndexOf(c);
+        int idx = _ids.IndexOf(c.uid);
         if (idx >= 0)
         {
             locIdentifier = CardLocTypes.NUMBER;
@@ -110,4 +115,6 @@ public class VirtualCardLocReference(List<Card> cards) : CardLocReference
         }
         return false;
     }
+
+    public override int GetHashCode() => base.GetHashCode();
 }

@@ -14,24 +14,21 @@ public class CardLocUnionNode(CardLocsNode locations) : CardLocNode
 
         var allLocs = _locations.GetCardLocs(context);
 
-        List<Card> temp = [];
+        List<int> ids = [];
         foreach (var locs in allLocs)
         {
 #if DEBUGGING
             name += locs.name + " ";
 #endif
 
-            foreach (var card in locs.AllCards())
-            {
-                temp.Add(card);  // TODO Should this check for duplicates???
-            }
+            locs.AllCards().AddIdsTo(ids);  // duplicates should be gone?
         }
 
 #if DEBUGGING
         name = name[..^1];
 #endif
 
-        var fancy = new VirtualCardLocReference(temp)
+        var fancy = new VirtualCardLocReference(context.Game().cardSource, ids)
         {
 #if DEBUGGING
             name = name + "{UNION}"

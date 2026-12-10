@@ -19,24 +19,27 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
         int minSize = _minSize.GetInt(context);
 
         var returnList = new List<CardLocReference>();
-        var sortcards = locs.AllCards().ToArray();
-        Array.Sort(sortcards, new CardComparer(points.Get()));
+        var cards = locs.AllCards();
+        var source = cards.Source;
+        var sortcards = cards.IdsToArray();
+        // same comparison as CardComparer (score difference), on uids
+        Array.Sort(sortcards, Comparer<int>.Create((a, b) => scoring.GetScore(source[a]) - scoring.GetScore(source[b])));
 
         bool all = _mode == "all";
         bool largest = _mode == "largest";
 
-        var current = new List<List<Card>>(4)
+        var current = new List<List<int>>(4)
         {
             new() { sortcards[0] }
         };
 
         for (int j = 1; j < sortcards.Length; j++)
         {
-            Card card = sortcards[j];
-            Card previous = sortcards[j - 1];
+            int card = sortcards[j];
+            int previous = sortcards[j - 1];
 
-            int score = scoring.GetScore(card);
-            int previousScore = scoring.GetScore(previous);
+            int score = scoring.GetScore(source[card]);
+            int previousScore = scoring.GetScore(source[previous]);
 
             if (score == previousScore)
             {
@@ -49,7 +52,7 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
                     if (c[^1] != previous)
                         continue;
 
-                    var other = new List<Card>(c);
+                    var other = new List<int>(c);
                     other[^1] = card;
                     current.Add(other);
                 }
@@ -65,7 +68,7 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
                         if (c.Count < minSize)
                             continue;
 
-                        returnList.Add(new VirtualCardLocReference(new List<Card>(c))
+                        returnList.Add(new VirtualCardLocReference(source, c)
                         {
 #if DEBUGGING
                             name = "{all runs}" + j
@@ -86,7 +89,7 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
                     if (c.Count < minSize)
                         continue;
 
-                    returnList.Add(new VirtualCardLocReference(c)
+                    returnList.Add(new VirtualCardLocReference(source, c)
                     {
 #if DEBUGGING
                         name = "{all runs}" + j
@@ -115,7 +118,7 @@ public class CardCStorageRunNode(CardLocNode location, PointStorageNode points, 
             if (c.Count < minSize)
                 continue;
 
-            returnList.Add(new VirtualCardLocReference(c)
+            returnList.Add(new VirtualCardLocReference(source, c)
             {
 #if DEBUGGING
                 name = "{all runs end}"

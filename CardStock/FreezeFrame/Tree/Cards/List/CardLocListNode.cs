@@ -6,8 +6,8 @@ public class CardLocListNode(CardLocNode location) : CardListNode
 {
     private readonly CardLocNode _location = location;
 
-    public List<Card> GetCards(GameContext context)
+    public CardView GetCards(GameContext context)
     {
-        return _location.CardLoc(context).cardList.AllCardsList();
+        return _location.CardLoc(context).AllCards();
     }
 }

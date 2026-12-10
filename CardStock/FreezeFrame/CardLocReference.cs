@@ -10,6 +10,8 @@ public enum CardLocTypes
 public interface CardLocReference
 {
     CardCollection cardList { get; }
+    // public type, to allow virtual to say its virtual without collection
+    CCType type { get; }
     CardLocTypes locIdentifier { get; }
     int locid { get; }
 
@@ -18,7 +20,9 @@ public interface CardLocReference
 #endif
     int Count();
 
-    IEnumerable<Card> AllCards();
+    // a way to view cards without allocating a list
+    CardView AllCards();
+    IEnumerable<object> BoxedCards();
 
     void Add(Card c);
     Card Get();

@@ -14,38 +14,31 @@ public class CardDisjunctionLocationNode(CardLocsNode locations) : CardLocNode
 
         var allLocs = _locations.GetCardLocs(context);
 
-        Dictionary<Card, int> cardCount = [];
+        Dictionary<int, int> cardCount = [];
         foreach (var locs in allLocs)
         {
 #if DEBUGGING
             name += locs.name + " ";
 #endif
-            foreach (var card in locs.AllCards())
+            foreach (int uid in locs.AllCards().Ids())
             {
-                if (cardCount.ContainsKey(card))
-                {
-                    cardCount[card] += 1;
-                }
-                else
-                {
-                    cardCount[card] = 1;
-                }
+                cardCount[uid] = cardCount.GetValueOrDefault(uid) + 1;
             }
         }
 
-        List<Card> temp = [];
-        foreach (KeyValuePair<Card, int> kvp in cardCount)
+        List<int> ids = [];
+        foreach (KeyValuePair<int, int> kvp in cardCount)
         {
             if (kvp.Value == 1)
             {
-                temp.Add(kvp.Key);
+                ids.Add(kvp.Key);
             }
         }
 #if DEBUGGING
         name = name[..^1];
 #endif
 
-        var fancy = new VirtualCardLocReference(temp)
+        var fancy = new VirtualCardLocReference(context.Game().cardSource, ids)
         {
 #if DEBUGGING
             name = name + "{DISJUNCTION}"

@@ -4,5 +4,6 @@ namespace CardStock.FreezeFrame.Tree.Cards;
 
 public interface CardListNode : IGameNode
 {
-    List<Card> GetCards(GameContext context);
+    // view of cards without a copy
+    CardView GetCards(GameContext context);
 }

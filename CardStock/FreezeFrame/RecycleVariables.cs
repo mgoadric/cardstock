@@ -83,14 +83,24 @@ namespace CardStock.FreezeFrame
 
                 else if (o is Card c)
                 {
-                    ret.Add(key, newgame.sourceDeck[c.back][c.id]);
+                    ret.Add(key, newgame.cardSource[c.uid]);
+                }
+                // to view cards without needing a collection
+                else if (o is CardView view)
+                {
+                    List<Card> l = new(view.Count);
+                    foreach (int uid in view.Ids())
+                    {
+                        l.Add(newgame.cardSource[uid]);
+                    }
+                    ret.Add(key, l);
                 }
                 else if (o is List<Card> clist)
                 {
                     List<Card> l = [];
                     foreach (Card card in clist)
                     {
-                        l.Add(newgame.sourceDeck[card.back][card.id]);
+                        l.Add(newgame.cardSource[card.uid]);
                     }
                     ret.Add(key, l);
 
@@ -113,7 +123,7 @@ namespace CardStock.FreezeFrame
                         List<Card> newlist = [];
                         foreach (Card cd in olist.Select(v => (Card)v))
                         {
-                            newlist.Add(newgame.sourceDeck[cd.back][cd.id]);
+                            newlist.Add(newgame.cardSource[cd.uid]);
                         }
                         ret.Add(key, newlist);
                     }
@@ -126,15 +136,15 @@ namespace CardStock.FreezeFrame
                 {
                     var fancy = clr.ShallowCopy();
                     string tempcc = clr.cardList.name;
-                    CCType temptype = clr.cardList.type;
+                    CCType temptype = clr.type;
 
                     if (temptype == CCType.VIRTUAL)
                     {
-                        CardCollection ccclone = clr.cardList.EmptyClone();
-                        foreach (Card oldc in clr.cardList.AllCards())
+                        CardCollection ccclone = new(CCType.VIRTUAL, newgame.cardSource, clr.AllCards().CopyIds())
                         {
-                            ccclone.Add(newgame.sourceDeck[oldc.back][oldc.id]);
-                        }
+                            name = clr.cardList.name,
+                            owner = clr.cardList.owner
+                        };
                         ret.Add(key, ccclone);
                     }
                     else
@@ -150,11 +160,12 @@ namespace CardStock.FreezeFrame
 
                     if (temptype == CCType.VIRTUAL)
                     {
-                        CardCollection ccclone = cc.EmptyClone();
-                        foreach (Card oldc in cc.AllCards())
+                        // same uids in the new game; only the source changes
+                        CardCollection ccclone = new(cc.type, newgame.cardSource, new List<int>(cc.Ids))
                         {
-                            ccclone.Add(newgame.sourceDeck[oldc.back][oldc.id]);
-                        }
+                            name = cc.name,
+                            owner = cc.owner
+                        };
                         ret.Add(key, ccclone);
 
                     }
@@ -254,7 +265,8 @@ namespace CardStock.FreezeFrame
                 { if (!t.Equals(ot)) { Console.WriteLine("Team not equal in vars"); return false; } }
                 else if (thistemp is Card c && othertemp is Card oc)
                 { if (!c.Equals(oc)) { Console.WriteLine("Card not equal in vars"); return false; } }
-                else if (thistemp is List<Card> lc && othertemp is List<Card> olc)
+                // live views (CardView) and snapshots (List<Card>) compare the same way the old List<Card>s did
+                else if (thistemp is IEnumerable<Card> lc && othertemp is IEnumerable<Card> olc)
                 { if (!lc.SequenceEqual(olc)) { Console.WriteLine("List Card not equal in vars"); return false; } }
                 else if (thistemp is CardCollection cc && othertemp is CardCollection occ)
                 { if (!cc.Equals(occ)) { Console.WriteLine("CardCollection not equal in vars"); return false; } }

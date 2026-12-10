@@ -24,7 +24,7 @@ namespace CardStock.FreezeFrame.Actions
 
             for (int i = 0; i < numTeams; i++)
             {
-                var newTeam = new Team("t" + (i + 1), i);
+                var newTeam = new Team("t" + (i + 1), i, cg.cardSource);
                 var teamStr = prefix + ":t" + (i + 1) + "-> ";
                 for (int j = 0; j < teamList[i].Count; j++)
                 {

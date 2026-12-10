@@ -11,28 +11,28 @@ namespace CardStock.FreezeFrame.Actions
 
         public CardSwapAllAction(CardLocReference start, CardLocReference end, Logger? script) : base("swapall", script)
         {
-            if (start.cardList.type == CCType.MEMORY)
+            if (start.type == CCType.MEMORY)
             {
 #if DEBUGGING
                 Console.WriteLine("start is a mem loc " + start.name + ", " + end.name);
 #endif
                 throw new NotSupportedException();
             }
-            if (start.cardList.type == CCType.VIRTUAL)
+            if (start.type == CCType.VIRTUAL)
             {
 #if DEBUGGING
                 Debug.WriteLine("start is a virtual loc " + start.name + ", " + end.name);
 #endif
                 throw new NotSupportedException();
             }
-            if (end.cardList.type == CCType.VIRTUAL)
+            if (end.type == CCType.VIRTUAL)
             {
 #if DEBUGGING
                 Debug.WriteLine("end is a virtual loc " + start.name + ", " + end.name);
 #endif
                 throw new NotSupportedException();
             }
-            if (end.cardList.type == CCType.MEMORY)
+            if (end.type == CCType.MEMORY)
             {
                 Console.WriteLine("end is a mem loc");
                 throw new NotSupportedException();
@@ -96,16 +96,16 @@ namespace CardStock.FreezeFrame.Actions
                         if (GameSimulator.exp!.imperfectLevel >= ImperfectLevel.TAKEN)
                         {
 
-                            if (startLocation.cardList.type == CCType.INVISIBLE || startLocation.cardList.type == CCType.HIDDEN)
+                            if (startLocation.type == CCType.INVISIBLE || startLocation.type == CCType.HIDDEN)
                             {
                                 startLocation.cardList.ClearKnown();
                             }
-                            if (endLocation.cardList.type == CCType.INVISIBLE || endLocation.cardList.type == CCType.HIDDEN)
+                            if (endLocation.type == CCType.INVISIBLE || endLocation.type == CCType.HIDDEN)
                             {
                                 endLocation.cardList.ClearKnown();
                             }
 
-                            if (startLocation.cardList.type == CCType.VISIBLE && (endLocation.cardList.type == CCType.INVISIBLE || endLocation.cardList.type == CCType.HIDDEN))
+                            if (startLocation.type == CCType.VISIBLE && (endLocation.type == CCType.INVISIBLE || endLocation.type == CCType.HIDDEN))
                             {
                                 //Console.WriteLine("Hiding a card that is known!!! " + startLocation.cardList.name + " -> " + endLocation.cardList.name);
                                 foreach (var card in endLocation.AllCards())
@@ -113,7 +113,7 @@ namespace CardStock.FreezeFrame.Actions
                                     endLocation.cardList.AddKnown(card);
                                 }
                             }
-                            if (endLocation.cardList.type == CCType.VISIBLE && (startLocation.cardList.type == CCType.INVISIBLE || startLocation.cardList.type == CCType.HIDDEN))
+                            if (endLocation.type == CCType.VISIBLE && (startLocation.type == CCType.INVISIBLE || startLocation.type == CCType.HIDDEN))
                             {
                                 //Console.WriteLine("Hiding a card that is known!!! " + startLocation.cardList.name + " -> " + endLocation.cardList.name);
                                 foreach (var card in startLocation.AllCards())

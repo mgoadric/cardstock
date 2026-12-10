@@ -28,8 +28,11 @@ namespace CardStock.CardEngine
         public readonly string name;  // A string for easy printing
         public readonly int id;   // index of Owner in the CardGame list for its type
 
-        public Owner(string name, int id)
+        public readonly CardSource cardSource;
+
+        public Owner(string name, int id, CardSource cardSource)
         {
+            this.cardSource = cardSource;
             // Use 0, "", and an empty PointMap for defaults
             intBins = new DefaultStorage<int>(0, this);
             stringBins = new DefaultStorage<string>("", this);
@@ -45,9 +48,9 @@ namespace CardStock.CardEngine
         // We only want to clone the actual values for the int, string, and 
         // PointMap bins, the CardCollection bins should be hollow
         // so the cards can be filled in from the sourceDeck of the CardGame
-        public Owner Clone()
+        public Owner Clone(CardSource newSource)
         {
-            var other = new Owner(name, id);
+            var other = new Owner(name, id, newSource);
             other.intBins = intBins.Clone(other);
             other.stringBins = stringBins.Clone(other);
             other.pointBins = pointBins.Clone(other);

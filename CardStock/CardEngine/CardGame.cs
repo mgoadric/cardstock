@@ -16,7 +16,10 @@ namespace CardStock.CardEngine
         // to generate ids, pointmap O(1) lookup
         private int nextCardUid;
         public int CardCount => nextCardUid;
-        public Dictionary<string, Card[]> sourceDeck = [];
+        // deck with ids, + source of cards for global game
+        public Dictionary<string, int[]> deckUids = [];
+        public readonly CardSource cardSource = new();
+
         public Dictionary<string, int[]> cardMask = [];
         public Owner[] table = new Owner[1]; // This is an array to make cloning faster
         public Player[] players;
@@ -29,7 +32,7 @@ namespace CardStock.CardEngine
 
         public CardGame(Experiment exp, Random random)
         {
-            table[0] = new Owner("table", 0);
+            table[0] = new Owner("table", 0, cardSource);
             // ADDING HERE TO MAKE HASHCODE NOT FAIL
             players = [];
             this.exp = exp;
@@ -43,30 +46,18 @@ namespace CardStock.CardEngine
                 nextCardUid = nextCardUid
             }; //here, players is being initialzed as an empty list of players
 
-            // Clone Source Deck and Index Cards
-            //*****************
-            foreach (KeyValuePair<string, Card[]> kvp in sourceDeck)
-            {
-                if (!temp.sourceDeck.ContainsKey(kvp.Key))
-                {
-                    temp.sourceDeck[kvp.Key] = new Card[kvp.Value.Length];
-                }
-                for (int i = 0; i < sourceDeck[kvp.Key].Length; i++)
-                {
-                    Card c = sourceDeck[kvp.Key][i].Clone();
-                    temp.sourceDeck[kvp.Key][i] = c;
-                }
-            }
+            temp.cardSource.CopyOf(cardSource);
+            temp.deckUids = deckUids;
 
             // Clone table
-            temp.table[0] = table[0].Clone();
+            temp.table[0] = table[0].Clone(temp.cardSource);
 
             // Clone players in the same play order
             temp.players = new Player[players.Length];
             for (int i = 0; i < players.Length; i++)
             {
                 Player op = players[i];
-                Player newPlayer = op.Clone();
+                Player newPlayer = op.Clone(temp.cardSource);
                 temp.players[i] = newPlayer;
             }
 
@@ -84,7 +75,7 @@ namespace CardStock.CardEngine
             // Clone teams in the same team order, look up their players
             foreach (Team orig in teams)
             {
-                Team newTeam = orig.Clone();
+                Team newTeam = orig.Clone(temp.cardSource);
                 foreach (Player p in orig.teamPlayers)
                 {
                     Player newPlayer = temp.players[p.id];
@@ -122,7 +113,7 @@ namespace CardStock.CardEngine
 
             // Make set of indicies for all the cards, to be removed when they are seen
             Dictionary<string, HashSet<int>> free = [];
-            foreach (KeyValuePair<string, Card[]> kvp in sourceDeck)
+            foreach (KeyValuePair<string, int[]> kvp in deckUids)
             {
                 free[kvp.Key] = [];
                 for (int i = 0; i < kvp.Value.Length; i++)
@@ -131,9 +122,9 @@ namespace CardStock.CardEngine
                 }
             }
 
-            CloneVisibleCards(players, temp.players, temp.sourceDeck, free, playerIdx);
-            CloneVisibleCards(teams, temp.teams, temp.sourceDeck, free, -1);
-            CloneVisibleCards(table, temp.table, temp.sourceDeck, free, -1);
+            CloneVisibleCards(players, temp.players, temp.cardSource, free, playerIdx);
+            CloneVisibleCards(teams, temp.teams, temp.cardSource, free, -1);
+            CloneVisibleCards(table, temp.table, temp.cardSource, free, -1);
 
             // Make the free sets into list, so we can shuffle them
             Dictionary<string, List<int>> vals = [];
@@ -158,9 +149,9 @@ namespace CardStock.CardEngine
             }
 
             // Assigning will need card's name
-            AssignNonVisibleCards(players, temp.players, temp.sourceDeck, cardsLeft, playerIdx);
-            AssignNonVisibleCards(teams, temp.teams, temp.sourceDeck, cardsLeft, playerIdx);
-            AssignNonVisibleCards(table, temp.table, temp.sourceDeck, cardsLeft, playerIdx);
+            AssignNonVisibleCards(players, temp.players, temp.cardSource, cardsLeft, playerIdx);
+            AssignNonVisibleCards(teams, temp.teams, temp.cardSource, cardsLeft, playerIdx);
+            AssignNonVisibleCards(table, temp.table, temp.cardSource, cardsLeft, playerIdx);
 
             Debug.WriteLine("returning from clonesecret");
 
@@ -172,15 +163,14 @@ namespace CardStock.CardEngine
 
             var temp = CloneCommon();
 
-            CloneCards(players, temp.players, temp.sourceDeck);
-            CloneCards(teams, temp.teams, temp.sourceDeck);
-            CloneCards(table, temp.table, temp.sourceDeck);
+            CloneCards(players, temp.players, temp.cardSource);
+            CloneCards(teams, temp.teams, temp.cardSource);
+            CloneCards(table, temp.table, temp.cardSource);
 
             return temp;
         }
 
-        private static void CloneCards(IEnumerable<Owner> owners, IReadOnlyList<Owner> tempowners,
-                               Dictionary<string, Card[]> tempsourceDeck)
+        private static void CloneCards(IEnumerable<Owner> owners, IReadOnlyList<Owner> tempowners, CardSource tempSource)
         {
             foreach (Owner owner in owners)
             {
@@ -188,14 +178,14 @@ namespace CardStock.CardEngine
                 {
                     var tempCollection = tempowners[owner.id].cardBins[collection.type, collection.name];
 
-                    foreach (var card in collection.AllCards())
+                    var ids = collection.Ids;
+                    tempCollection.Ids.AddRange(ids);
+
+                    if (collection.type != CCType.MEMORY)
                     {
-                        // Look up card by index, and reference the new cloned card
-                        var toAdd = tempsourceDeck[card.back][card.id];
-                        tempCollection.Add(toAdd);
-                        if (collection.type != CCType.MEMORY)
+                        for (int i = 0; i < ids.Count; i++)
                         {
-                            toAdd.Owner = tempCollection;
+                            tempSource[ids[i]].Owner = tempCollection;
                         }
                     }
                 }
@@ -203,7 +193,7 @@ namespace CardStock.CardEngine
         }
 
         private void CloneVisibleCards(IEnumerable<Owner> owners, IReadOnlyList<Owner> tempowners,
-                                      Dictionary<string, Card[]> tempsourceDeck, Dictionary<string, HashSet<int>> free, int playerIdx)
+                                      CardSource tempSource, Dictionary<string, HashSet<int>> free, int playerIdx)
         {
             foreach (Owner owner in owners)
             {
@@ -231,10 +221,9 @@ namespace CardStock.CardEngine
                         var tempCollection = tempowners[owner.id].cardBins[collection.type, collection.name];
                         foreach (var card in collection.AllCards())
                         {
-                            // Look up card by index, and reference the new cloned card
-
-                            var toAdd = tempsourceDeck[card.back][card.id];
+                            var toAdd = tempSource[card.uid];
                             tempCollection.Add(toAdd);
+                            
                             if (collection.type != CCType.MEMORY)
                             {
                                 toAdd.Owner = tempCollection;
@@ -252,14 +241,13 @@ namespace CardStock.CardEngine
                                 (owner.GetType() != typeof(Player) || owner.id != playerIdx)) || collection.type == CCType.HIDDEN)
                         {
                             var tempCollection = tempowners[owner.id].cardBins[collection.type, collection.name];
-                            foreach (var card in collection.AllKnownCards())
+                            foreach (int uid in collection.KnownIds())
                             {
-                                // Look up card by index, and reference the new cloned card
-                                var toAdd = tempsourceDeck[card.back][card.id];
+                                var toAdd = tempSource[uid];
                                 tempCollection.Add(toAdd);
 
                                 toAdd.Owner = tempCollection;
-                                free[card.back].Remove(card.id);
+                                free[toAdd.back].Remove(toAdd.id);
 
                                 //Console.WriteLine("Cloned Known Collection:" + tempCollection);
                             }
@@ -270,7 +258,7 @@ namespace CardStock.CardEngine
         }
 
         private void AssignNonVisibleCards(IEnumerable<Owner> owners, IReadOnlyList<Owner> tempowners,
-                                          Dictionary<string, Card[]> tempsourceDeck, Dictionary<string, IEnumerator<int>> cardsLeft, int playerIdx)
+                                          CardSource tempSource, Dictionary<string, IEnumerator<int>> cardsLeft, int playerIdx)
         {
 
             foreach (Owner owner in owners)
@@ -311,7 +299,7 @@ namespace CardStock.CardEngine
                             string type = collection.Get(i).back;
 
                             // Look up card by index, and reference the new cloned card
-                            var toAdd = tempsourceDeck[type][cardsLeft[type].Current];
+                            var toAdd = tempSource[deckUids[type][cardsLeft[type].Current]];
                             cardsLeft[type].MoveNext();
                             tempCollection.Add(toAdd);
                             toAdd.Owner = tempCollection;
@@ -337,7 +325,7 @@ namespace CardStock.CardEngine
             players = new Player[numPlayers];
             for (int i = 0; i < numPlayers; ++i)
             {
-                players[i] = new Player("p" + (i + 1), i)
+                players[i] = new Player("p" + (i + 1), i, cardSource)
                 {
                     //Perspective perspective = new(i, gameContext);
                     decision = null
@@ -389,6 +377,7 @@ namespace CardStock.CardEngine
                 };
                 // use the name to determine which sourceDeck to add
                 tempSource[name].Add(newCard);
+                cardSource.Register(newCard);
                 loc.Add(newCard);
 
                 cards.Add(newCard.ToJSON());
@@ -409,11 +398,12 @@ namespace CardStock.CardEngine
         {
             foreach (KeyValuePair<string, List<Card>> kvp in tempSource)
             {
-                sourceDeck[kvp.Key] = new Card[kvp.Value.Count];
-                for (int i = 0; i < sourceDeck[kvp.Key].Length; i++)
+                var uids = new int[kvp.Value.Count];
+                for (int i = 0; i < uids.Length; i++)
                 {
-                    sourceDeck[kvp.Key][i] = kvp.Value[i];
+                    uids[i] = kvp.Value[i].uid;
                 }
+                deckUids[kvp.Key] = uids;
             }
         }
 
@@ -421,10 +411,10 @@ namespace CardStock.CardEngine
         // to players without giving away hidden information on actions, like when drawing from an iloc STOCK
         public void ReindexCards()
         {
-            foreach (string key in sourceDeck.Keys)
+            foreach (string key in deckUids.Keys)
             {
                 Debug.Write(key + ":");
-                int cc = sourceDeck[key].Length;
+                int cc = deckUids[key].Length;
                 cardMask[key] = new int[cc];
                 for (int i = 0; i < cc; i++)
                 {
@@ -435,7 +425,7 @@ namespace CardStock.CardEngine
                     int dest = i + random.Next(cc - i);
                     (cardMask[key][i], cardMask[key][dest]) = (cardMask[key][dest], cardMask[key][i]);
                     Debug.Write(cardMask[key][i] + ",");
-                    sourceDeck[key][i].idX = cardMask[key][i];
+                    cardSource[deckUids[key][i]].idX = cardMask[key][i];
                 }
                 Debug.WriteLine("");
             }
@@ -531,10 +521,11 @@ namespace CardStock.CardEngine
             return true;
         }
 
-        public override int GetHashCode() // TESTING
+        public override int GetHashCode()
         {
             int hash = 0;
-            foreach (var card in sourceDeck) { hash ^= card.GetHashCode(); }
+            // have to hash cards the same as before
+            foreach (var card in deckUids) { hash ^= card.GetHashCode(); }
             foreach (var player in players) { hash ^= player.GetHashCode(); }
             foreach (var team in teams) { hash ^= team.GetHashCode(); }
             hash ^= table[0].GetHashCode();

@@ -16,7 +16,8 @@ public class VarCardNode(string key) : CardLocNode
         {
             CardLocReference loc => GetShadowCopy(loc),
             Card c => GetCardLocCard(c),
-            List<Card> clist => GetListCopy(clist),
+            CardView view => GetListCopy(view.Source, view.CopyIds()),
+            List<Card> clist => GetListCopy(context.Game().cardSource, clist.ConvertAll(c => c.uid)),
             _ => throw new InvalidOperationException("Cannot be something other than mentioned 3 in VarCardNode!")
         };
     }
@@ -47,9 +48,9 @@ public class VarCardNode(string key) : CardLocNode
         return clr;
     }
 
-    private CardLocReference GetListCopy(List<Card> clist)
+    private static CardLocReference GetListCopy(CardSource source, List<int> ids)
     {
-        return new VirtualCardLocReference(new List<Card>(clist))
+        return new VirtualCardLocReference(source, ids)
         {
 #if DEBUGGING
             name = "{cardvar}"

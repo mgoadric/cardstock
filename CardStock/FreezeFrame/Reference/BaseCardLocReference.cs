@@ -6,6 +6,7 @@ namespace CardStock.FreezeFrame.Reference;
 public class BaseCardLocReference : CardLocReference
 {
     public required CardCollection cardList { get; init; }
+    public CCType type => cardList.type;
     // Can't remember why we need the default -1 here...
     public CardLocTypes locIdentifier { get; set; } = CardLocTypes.UNDEFINED;
     public int locid { get; set; }
@@ -52,10 +53,12 @@ public class BaseCardLocReference : CardLocReference
         return cardList.Count;
     }
 
-    public IEnumerable<Card> AllCards()
+    public CardView AllCards()
     {
         return cardList.AllCards();
     }
+
+    public IEnumerable<object> BoxedCards() => cardList.BoxedCards();
 
     public Card Get()
     {

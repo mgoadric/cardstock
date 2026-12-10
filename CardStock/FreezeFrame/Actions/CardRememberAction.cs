@@ -11,7 +11,7 @@ namespace CardStock.FreezeFrame.Actions
         {
             startLocation = start;
             endLocation = end;
-            if (endLocation.cardList.type != CCType.MEMORY)
+            if (endLocation.type != CCType.MEMORY)
             {
                 throw new InvalidOperationException();
             }

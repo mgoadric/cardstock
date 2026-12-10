@@ -6,15 +6,12 @@ namespace CardStock.FreezeFrame.Actions
     public class ShuffleAction(CardLocReference location, Logger? script, Random random) : GameAction("shuffle", script)
     {
         private readonly CardLocReference location = location;
-        private readonly CardCollection unshuffled = new(CCType.VIRTUAL);
+        private readonly List<int> unshuffled = [];
         private readonly Random random = random;
 
         public override Dictionary<string, object> Execute(bool inChoice = false)
         {
-            foreach (Card c in location.AllCards())
-            {
-                unshuffled.Add(c);
-            }
+            location.AllCards().AddIdsTo(unshuffled);
             location.cardList.Shuffle(random);
 
             var data = new Dictionary<string, object>
@@ -27,11 +24,8 @@ namespace CardStock.FreezeFrame.Actions
         }
         public override void Undo()
         {
-            location.cardList.Clear();
-            foreach (Card c in unshuffled.AllCards())
-            {
-                location.Add(c);
-            }
+            location.cardList.SetIds(unshuffled);
+            unshuffled.Clear();
         }
 
 #if DEBUGGING

@@ -56,13 +56,11 @@ namespace CardStock.CardEngine
                 var all = new int[game.CardCount];
                 int filled = 0;
 
-                foreach (var deck in game.sourceDeck.Values)
+                var source = game.cardSource;
+                for (int uid = 0; uid < source.Count && uid < all.Length; uid++)
                 {
-                    foreach (var card in deck)
-                    {
-                        all[card.uid] = ComputeScore(card);
-                        filled++;
-                    }
+                    all[uid] = ComputeScore(source[uid]);
+                    filled++;
                 }
 
                 if (filled == all.Length)

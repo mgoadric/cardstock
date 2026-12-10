@@ -12,6 +12,7 @@ public class CardRunSequenceLocationNode(CardLocNode location, PointStorageNode 
     private readonly PointStorageNode _points = points;
     private readonly IntNode _minSize = minSize;
     private readonly bool _bottom = bottom;
+    
     public CardLocReference CardLoc(GameContext context)
     {
         var locs = _location.CardLoc(context);
@@ -19,12 +20,15 @@ public class CardRunSequenceLocationNode(CardLocNode location, PointStorageNode 
         var scoring = points.Get();
 
         int minSize = _minSize.GetInt(context);
-        var allCards = locs.AllCards().ToArray();
+        var cards = locs.AllCards();
+        var source = cards.Source;
+        var allCards = cards.IdsToArray();
         int numcards = allCards.Length;
 
-        List<Card> best = [];
+        List<int> best = [];
 
-        var comp = new CardComparer(points.Get());
+        // i want to change card comparer, but im scared
+        var comp = Comparer<int>.Create((a, b) => scoring.GetScore(source[a]) - scoring.GetScore(source[b]));
 
         for (int i = minSize; i < numcards + 1; i++)
         {
@@ -36,16 +40,16 @@ public class CardRunSequenceLocationNode(CardLocNode location, PointStorageNode 
             }
 
             Array.Sort(sortcards, comp);
-            List<Card> current = [sortcards[0]];
+            List<int> current = [sortcards[0]];
             bool complete = true;
 
             for (int j = 0; j < sortcards.Length; j++)
             {
-                Card card = sortcards[j];
+                int card = sortcards[j];
 
                 if (j != 0)
                 {
-                    if (scoring.GetScore(card) == 1 + scoring.GetScore(sortcards[j - 1]))
+                    if (scoring.GetScore(source[card]) == 1 + scoring.GetScore(source[sortcards[j - 1]]))
                     {
                         current.Add(card);
                     }
@@ -64,7 +68,7 @@ public class CardRunSequenceLocationNode(CardLocNode location, PointStorageNode 
                 Debug.WriteLine("Found a run!");
             }
         }
-        var fancy = new VirtualCardLocReference(best)
+        var fancy = new VirtualCardLocReference(context.Game().cardSource, best)
         {
 #if DEBUGGING
             name = "{run sequence " + (_bottom ? "bottom" : "top") + "}",

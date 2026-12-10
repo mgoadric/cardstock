@@ -6,14 +6,13 @@ namespace CardStock.FreezeFrame.Actions
     public class CardForgetAction : GameAction
     {
         private readonly CardLocReference location;
-        private readonly CardCollection notforgotten;
+        private readonly Stack<Card> notforgotten = new();
 
         public CardForgetAction(CardLocReference loc, Logger? script) : base("forget", script)
         {
-            if (loc.cardList.type == CCType.MEMORY)
+            if (loc.type == CCType.MEMORY)
             {
                 location = loc;
-                notforgotten = new CardCollection(CCType.VIRTUAL);
             }
             else
             {
@@ -25,7 +24,7 @@ namespace CardStock.FreezeFrame.Actions
         }
         public override Dictionary<string, object> Execute(bool inChoice = false)
         {
-            notforgotten.Add(location.Remove());
+            notforgotten.Push(location.Remove());
             var data = new Dictionary<string, object>
             {
                 ["action"] = prefix,
@@ -35,7 +34,7 @@ namespace CardStock.FreezeFrame.Actions
         }
         public override void Undo()
         {
-            location.Add(notforgotten.Remove());
+            location.Add(notforgotten.Pop());
         }
 
 #if DEBUGGING

@@ -15,39 +15,32 @@ public class CardIntersectLocationNode(CardLocsNode locations, int length) : Car
 #endif
         var allLocs = _locations.GetCardLocs(context);
 
-        Dictionary<Card, int> cardCount = [];
+        Dictionary<int, int> cardCount = [];
         foreach (var locs in allLocs)
         {
 #if DEBUGGING
             name += locs.name + " ";
 #endif
-            foreach (var card in locs.AllCards())
+            foreach (int uid in locs.AllCards().Ids())
             {
-                if (cardCount.ContainsKey(card))
-                {
-                    cardCount[card] += 1;
-                }
-                else
-                {
-                    cardCount[card] = 1;
-                }
+                cardCount[uid] = cardCount.GetValueOrDefault(uid) + 1;
             }
         }
 
-        List<Card> temp = [];
+        List<int> ids = [];
 
-        foreach (KeyValuePair<Card, int> kvp in cardCount)
+        foreach (KeyValuePair<int, int> kvp in cardCount)
         {
             if (kvp.Value == _length)
             {
-                temp.Add(kvp.Key);
+                ids.Add(kvp.Key);
             }
         }
 #if DEBUGGING
         name = name[..^1];
 #endif
 
-        var fancy = new VirtualCardLocReference(temp)
+        var fancy = new VirtualCardLocReference(context.Game().cardSource, ids)
         {
 #if DEBUGGING
             name = name + "{INTERSECTION}"

@@ -6,7 +6,7 @@ namespace CardStock.FreezeFrame.Actions
     public class CreateCardsAction : GameAction
     {
         readonly CardCollection location;
-        readonly CardCollection before = new(CCType.VIRTUAL);
+        readonly List<int> before = [];
         readonly CardTree deck;
         readonly string name;
         public CreateCardsAction(CardCollection loc, CardTree d, string n, CardGame cg, Logger? script) : base("createcards", script)
@@ -18,10 +18,7 @@ namespace CardStock.FreezeFrame.Actions
         }
         public override Dictionary<string, object> Execute(bool inChoice = false)
         {
-            foreach (Card c in location.AllCards())
-            {
-                before.Add(c);
-            }
+            before.AddRange(location.Ids);
             var data = new Dictionary<string, object>
             {
                 ["action"] = prefix,
@@ -35,11 +32,7 @@ namespace CardStock.FreezeFrame.Actions
         }
         public override void Undo()
         {
-            location.Clear();
-            foreach (Card c in before.AllCards())
-            {
-                location.Add(c);
-            }
+            location.SetIds(before);
         }
         public override string ToString()
         {

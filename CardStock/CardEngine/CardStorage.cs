@@ -22,7 +22,7 @@ namespace CardStock.CardEngine
                     return coll;
                 }
 
-                coll = new CardCollection(type)
+                coll = new CardCollection(type, owner.cardSource)
                 {
                     owner = this,
                     name = key

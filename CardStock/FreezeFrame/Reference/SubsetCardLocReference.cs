@@ -6,16 +6,18 @@ namespace CardStock.FreezeFrame.Reference;
 public sealed class SubsetCardLocReference : CardLocReference
 {
     private readonly SubsetCardLocReference _root;
-    private readonly Card[] _source;
+    private readonly CardSource _source;
+    private readonly int[] _uids;
     private readonly uint _mask;
 
-    private List<Card>? _list;
+    private List<int>? _list;
     private CardCollection? _cardList;
 
-    public SubsetCardLocReference(Card[] source, uint mask)
+    public SubsetCardLocReference(CardSource source, int[] uids, uint mask)
     {
         _root = this;
         _source = source;
+        _uids = uids;
         _mask = mask;
     }
 
@@ -23,22 +25,12 @@ public sealed class SubsetCardLocReference : CardLocReference
     {
         _root = root;
         _source = root._source;
+        _uids = root._uids;
         _mask = root._mask;
     }
 
-    public CardCollection cardList
-    {
-        get
-        {
-            // init if neccesary
-            if (_root._cardList == null)
-            {
-                _root._cardList = new CardCollection(CCType.VIRTUAL, GetCards());
-            }
-
-            return _root._cardList;
-        }
-    }
+    public CardCollection cardList => _root._cardList ??= new CardCollection(CCType.VIRTUAL, _source, GetIds());
+    public CCType type => CCType.VIRTUAL;
     public CardLocTypes locIdentifier { get; set; } = CardLocTypes.UNDEFINED;
     public int locid { get; set; }
 
@@ -46,48 +38,21 @@ public sealed class SubsetCardLocReference : CardLocReference
     public required string name { get; init; }
 #endif
 
-    private List<Card> GetCards()
+    private List<int> GetIds()
     {
-        var root = _root;
-
-        if (root._list is null)
-        {
-            var list = new List<Card>(BitOperations.PopCount(_mask));
-
-            for (uint m = _mask; m != 0; m &= m - 1)
-            {
-                list.Add(_source[BitOperations.TrailingZeroCount(m)]);
-            }
-
-            root._list = list;
-        }
-
-        return root._list;
+        return _root._list ??= new CardView(_source, _uids, _mask).CopyIds();
     }
 
-    // enumerate clean style
-    private IEnumerable<Card> EnumerateMask()
+    private CardView View()
     {
-        for (uint m = _mask; m != 0; m &= m - 1)
+        if (_root._list is not null)
         {
-            yield return _source[BitOperations.TrailingZeroCount(m)];
+            return new CardView(_source, _root._list);
         }
-    }
-
-    private int NthSourceIndex(int n)
-    {
-        uint m = _mask;
-
-        for (int i = 0; i < n; i++)
+        else
         {
-            m &= m - 1;
+            return new CardView(_source, _uids, _mask);
         }
-        if (m == 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(n));
-        }
-
-        return BitOperations.TrailingZeroCount(m);
     }
 
     public CardLocReference ShallowCopy()
@@ -104,7 +69,9 @@ public sealed class SubsetCardLocReference : CardLocReference
 
     public int Count() => _root._list?.Count ?? BitOperations.PopCount(_mask);
 
-    public IEnumerable<Card> AllCards() => _root._list ?? EnumerateMask();
+    public CardView AllCards() => View();
+
+    public IEnumerable<object> BoxedCards() => View();
 
     public Card Get()
     {
@@ -114,9 +81,9 @@ public sealed class SubsetCardLocReference : CardLocReference
         {
             return locIdentifier switch
             {
-                CardLocTypes.TOP => list[^1],
-                CardLocTypes.BOTTOM => list.Count == 0 ? null! : list[0],
-                CardLocTypes.NUMBER => list[locid],
+                CardLocTypes.TOP => _source[list[^1]],
+                CardLocTypes.BOTTOM => list.Count == 0 ? null! : _source[list[0]],
+                CardLocTypes.NUMBER => _source[list[locid]],
                 _ => throw new InvalidOperationException("Getting from an UNDEFINED subset loc ref"),
             };
         }
@@ -125,27 +92,27 @@ public sealed class SubsetCardLocReference : CardLocReference
         {
             CardLocTypes.TOP => _mask == 0
                 ? throw new InvalidOperationException("Getting TOP of an empty subset")
-                : _source[31 - BitOperations.LeadingZeroCount(_mask)],
-            CardLocTypes.BOTTOM => _mask == 0 ? null! : _source[BitOperations.TrailingZeroCount(_mask)],
-            CardLocTypes.NUMBER => _source[NthSourceIndex(locid)],
+                : _source[_uids[31 - BitOperations.LeadingZeroCount(_mask)]],
+            CardLocTypes.BOTTOM => _mask == 0 ? null! : _source[_uids[BitOperations.TrailingZeroCount(_mask)]],
+            CardLocTypes.NUMBER => View()[locid],
             _ => throw new InvalidOperationException("Getting from an UNDEFINED subset loc ref"),
         };
     }
 
     public void Add(Card c)
     {
-        var list = GetCards();
+        var list = GetIds();
 
         switch (locIdentifier)
         {
             case CardLocTypes.TOP:
-                list.Add(c);
+                list.Add(c.uid);
                 break;
             case CardLocTypes.BOTTOM:
-                list.Insert(0, c);
+                list.Insert(0, c.uid);
                 break;
             case CardLocTypes.NUMBER:
-                list.Insert(locid, c);
+                list.Insert(locid, c.uid);
                 break;
             default:
                 throw new InvalidOperationException("Adding to an UNDEFINED subset loc ref");
@@ -154,7 +121,7 @@ public sealed class SubsetCardLocReference : CardLocReference
 
     public Card SimpleRemove()
     {
-        var list = GetCards();
+        var list = GetIds();
 
         int idx = locIdentifier switch
         {
@@ -164,10 +131,10 @@ public sealed class SubsetCardLocReference : CardLocReference
             _ => throw new InvalidOperationException("Removing from an UNDEFINED subset loc ref"),
         };
 
-        Card card = list[idx];
+        int uid = list[idx];
         list.RemoveAt(idx);
 
-        return card;
+        return _source[uid];
     }
 
     public Card Remove()
@@ -180,30 +147,16 @@ public sealed class SubsetCardLocReference : CardLocReference
 
     public void SetLocId(Card c)
     {
-        var list = _root._list;
-        int idx = -1;
-
-        if (list is not null)
+        int idx = 0;
+        foreach (int uid in View().Ids())
         {
-            idx = list.IndexOf(c);
-        }
-        else
-        {
-            int n = 0;
-            for (uint m = _mask; m != 0; m &= m - 1, n++)
+            if (uid == c.uid)
             {
-                if (_source[BitOperations.TrailingZeroCount(m)].Equals(c))
-                {
-                    idx = n;
-                    break;
-                }
+                locIdentifier = CardLocTypes.NUMBER;
+                locid = idx;
+                return;
             }
-        }
-
-        if (idx >= 0)
-        {
-            locIdentifier = CardLocTypes.NUMBER;
-            locid = idx;
+            idx++;
         }
     }
 
@@ -226,4 +179,6 @@ public sealed class SubsetCardLocReference : CardLocReference
 
         return false;
     }
+
+    public override int GetHashCode() => base.GetHashCode();
 }

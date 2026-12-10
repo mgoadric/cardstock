@@ -1,5 +1,4 @@
 ﻿using System.Text;
-using System.Text.Json;
 
 namespace CardStock.CardEngine
 {
@@ -13,68 +12,52 @@ namespace CardStock.CardEngine
         public string name;
         public CCType type;
         public CardStorage owner;
-        private List<Card> cards;
-        private HashSet<Card>? knownCards;
+        public readonly CardSource source;
+        private readonly List<int> ids;
+        private HashSet<int>? knownIds;
+        private IEnumerable<object>? boxedView;
 
-        private string? jsonName;
-        private string? jsonOwnerName;
-        private CCType jsonType;
+        public CardCollection(CCType type, CardSource source) : this(type, source, new List<int>(4))
+        {
+        }
 
-        public CardCollection(CCType type)
+        public CardCollection(CCType type, CardSource source, List<int> ids)
         {
             this.type = type;
-            cards = new(4);
+            this.source = source;
+            this.ids = ids;
         }
 
-        public CardCollection(CCType type, List<Card> cards)
-        {
-            this.type = type;
-            this.cards = cards;
-        }
+        public int Count => ids.Count;
 
-        public int Count
-        {
-            get
-            {
-                return cards.Count;
-            }
-        }
+        public List<int> Ids => ids;
 
-        public IEnumerable<Card> AllCards()
-        {
-            return cards;
-        }
+        public CardView AllCards() => new(source, ids);
 
-        public List<Card> AllCardsList()
-        {
-            return cards;
-        }
+        public IEnumerable<object> BoxedCards() => boxedView ??= new CardView(source, ids);
 
         public void Add(Card c)
         {
-            cards.Add(c);
+            ids.Add(c.uid);
         }
 
         public void AddKnown(Card c)
         {
-            if (knownCards is null)
-            {
-                knownCards = new(4);
-            }
+            knownIds ??= new(4);
+            knownIds.Add(c.uid);
 
-            knownCards.Add(c);
-
-            if (knownCards.Count > cards.Count)
+            if (knownIds.Count > ids.Count)
             {
-                Console.WriteLine(knownCards.Count + ">" + cards.Count);
+                Console.WriteLine(knownIds.Count + ">" + ids.Count);
                 Console.WriteLine("Known records ... ");
-                foreach (Card kc in knownCards)
+
+                foreach (int kc in knownIds)
                 {
-                    Console.WriteLine(kc);
+                    Console.WriteLine(source[kc]);
                 }
 
                 Console.WriteLine("Actual cards.. ");
-                foreach (Card cc in cards)
+                foreach (Card cc in AllCards())
                 {
                     Console.WriteLine(cc);
                 }
@@ -85,87 +68,85 @@ namespace CardStock.CardEngine
 
         public void ClearKnown()
         {
-            if (knownCards is not null && knownCards.Count != 0)
+            if (knownIds is not null && knownIds.Count != 0)
             {
-                knownCards.Clear();
+                knownIds.Clear();
             }
         }
 
         public void RemoveKnown(Card c)
         {
-            knownCards?.Remove(c);
+            knownIds?.Remove(c.uid);
         }
 
-        public IEnumerable<Card> AllKnownCards()
+        public IEnumerable<int> KnownIds()
         {
-            if (knownCards is not null) return knownCards;
-            return Enumerable.Empty<Card>();
+            return knownIds ?? Enumerable.Empty<int>();
         }
 
         public int KnownCount()
         {
-            if (knownCards is null) return 0;
-            return knownCards.Count;
+            return knownIds?.Count ?? 0;
         }
 
         public int IndexOf(Card c)
         {
-            for (int i = 0; i < cards.Count; i++)
-            {
-                if (cards[i].Equals(c))
-                {
-                    return i;
-                }
-            }
-            return -1;
+            return ids.IndexOf(c.uid);
         }
 
         public void Add(Card c, int idx)
         {
-            cards.Insert(idx, c);
+            ids.Insert(idx, c.uid);
         }
 
         public void AddBottom(Card c)
         {
-            cards.Insert(0, c);
+            ids.Insert(0, c.uid);
         }
 
         public void Clear()
         {
-            cards.Clear();
+            ids.Clear();
         }
 
         public Card Get(int idx)
         {
-            return cards[idx];
+            return source[ids[idx]];
         }
 
         public Card Peek()
         {
-            if (cards.Count > 0)
+            if (ids.Count > 0)
             {
-                return cards.Last();
+                return source[ids[^1]];
             }
             throw new InvalidOperationException();
         }
 
         public Card Remove()
         {
-            var ret = cards.Last();
-            cards.RemoveAt(cards.Count - 1);
-            return ret;
+            int last = ids.Count - 1;
+            int uid = ids[last];
+            ids.RemoveAt(last);
+            return source[uid];
         }
 
         public void Remove(Card c)
         {
-            cards.Remove(c);
+            ids.Remove(c.uid);
         }
 
         public Card RemoveAt(int idx)
         {
-            var ret = cards[idx];
-            cards.RemoveAt(idx);
-            return ret;
+            int uid = ids[idx];
+            ids.RemoveAt(idx);
+            return source[uid];
+        }
+
+        public void SetIds(List<int> newIds)
+        {
+            ids.Clear();
+            ids.AddRange(newIds);
         }
 
         public void SetName(string name)
@@ -173,8 +154,7 @@ namespace CardStock.CardEngine
 
         public CardCollection ShallowCopy()
         {
-
-            return new CardCollection(type, cards)
+            return new CardCollection(type, source, ids)
             {
                 name = name,
                 owner = owner,
@@ -183,22 +163,24 @@ namespace CardStock.CardEngine
 
         public void Shuffle(Random random)
         {
-            int n = cards.Count;
+            int n = ids.Count;
 
             while (n > 1)
             {
                 n--;
                 int k = random.Next(n + 1);
-                (cards[n], cards[k]) = (cards[k], cards[n]);
+                (ids[n], ids[k]) = (ids[k], ids[n]);
             }
         }
 
         public void Sort(PointMap pointMap)
         {
-            cards.Sort(delegate (Card a, Card b)
+            ids.Sort((a, b) =>
             {
-                if (pointMap.GetScore(a) == pointMap.GetScore(b)) return 0;
-                else if (pointMap.GetScore(a) > pointMap.GetScore(b)) return -1;
+                int sa = pointMap.GetScore(source[a]);
+                int sb = pointMap.GetScore(source[b]);
+                if (sa == sb) return 0;
+                else if (sa > sb) return -1;
                 else return 1;
             });
         }
@@ -225,10 +207,10 @@ namespace CardStock.CardEngine
         {
             return owner.owner.name + "_" + type + "_" + name;
         }
+
         public CardCollection EmptyClone()
         {
-
-            return new CardCollection(type)
+            return new CardCollection(type, source)
             {
                 name = name,
                 owner = owner
@@ -237,7 +219,7 @@ namespace CardStock.CardEngine
 
         public CardCollection DeepCopy()
         {
-            return new CardCollection(type, new List<Card>(cards))
+            return new CardCollection(type, source, new List<int>(ids))
             {
                 name = name,
                 owner = owner
@@ -248,8 +230,8 @@ namespace CardStock.CardEngine
         {
             StringBuilder ret = new();
             ret.Append("CardCollection " + name + " (CC TYPE: " + type.ToString() + ")\r\n");
-            if (cards.Count == 0) { ret.Append("|CardCollection is empty|\r\n"); }
-            foreach (Card card in cards)
+            if (ids.Count == 0) { ret.Append("|CardCollection is empty|\r\n"); }
+            foreach (Card card in AllCards())
             {
                 ret.Append(card.ToString() + "\r\n");
             }
@@ -273,7 +255,7 @@ namespace CardStock.CardEngine
             if (owner.owner.GetType() != othercardcollection.owner.owner.GetType())
             { return false; }
 
-            if (!cards.SequenceEqual(othercardcollection.cards))
+            if (!ids.SequenceEqual(othercardcollection.ids))
             { return false; }
 
             return true;
@@ -282,17 +264,16 @@ namespace CardStock.CardEngine
         public override int GetHashCode()
         {
             int hash = 0;
-            for (int i = 0; i < Count; i++)
+            for (int i = 0; i < ids.Count; i++)
             {
-                hash ^= Get(i).GetHashCode();
+                hash ^= source[ids[i]].GetHashCode();
             }
             return hash;
         }
 
         public bool Contains(Card c)
         {
-            return cards.Contains(c);
+            return ids.Contains(c.uid);
         }
     }
 }
-

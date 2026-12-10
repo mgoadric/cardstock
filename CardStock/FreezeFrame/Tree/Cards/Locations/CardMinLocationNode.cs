@@ -15,9 +15,10 @@ public class CardMinLocationNode(PointStorageNode scoring, CardLocNode collectio
     {
         var scoring = _scoring.GetStorage(context).Get();
         var coll = _collection.CardLoc(context);
+        var cards = coll.AllCards();
         var min = int.MaxValue;
 
-        if (!coll.AllCards().Any())
+        if (cards.Count == 0)
         {
             Console.WriteLine("Can't find the min of an empty CardCollection.");
             Console.WriteLine(coll);
@@ -25,8 +26,8 @@ public class CardMinLocationNode(PointStorageNode scoring, CardLocNode collectio
         }
 
 
-        Card minCard = coll.AllCards().Last();
-        foreach (var c in coll.AllCards())
+        Card minCard = cards[cards.Count - 1];
+        foreach (var c in cards)
         {
             int score = scoring.GetScore(c);
 
@@ -38,9 +39,9 @@ public class CardMinLocationNode(PointStorageNode scoring, CardLocNode collectio
         }
 
         Debug.WriteLine("MIN:" + minCard);
-        List<Card> lst = [minCard];
+        List<int> lst = [minCard.uid];
 
-        var fancy = new VirtualCardLocReference(lst)
+        var fancy = new VirtualCardLocReference(context.Game().cardSource, lst)
         {
             locIdentifier = CardLocTypes.TOP,
 #if DEBUGGING

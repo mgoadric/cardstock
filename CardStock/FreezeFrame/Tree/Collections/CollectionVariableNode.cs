@@ -17,15 +17,16 @@ public class CollectionVariableNode : CollectionNode
 
         return value switch
         {
-            CardLocReference clr => clr.AllCards(),
+            CardLocReference clr => clr.BoxedCards(),
             CardLocReference[] clrs => clrs,
             string[] sa => sa,
             List<CardLocReference> clocr => clocr,
             Team ta => ta.teamPlayers,
-            List<int> ls => (List<object>) value,
+            List<int> ls => (List<object>)value,
             List<Card> cards => cards,
+            CardView v => v,
             List<object> objs => objs,
-            _ => throw new TypeAccessException("Invalid type from collection!")  
+            _ => throw new TypeAccessException("Invalid type from collection!")
         };
     }
 }
