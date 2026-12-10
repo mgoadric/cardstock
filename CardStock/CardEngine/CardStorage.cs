@@ -27,6 +27,8 @@ namespace CardStock.CardEngine
                     owner = this,
                     name = key
                 };
+                // track it in the CardSource array
+                coll.Track();
 
                 dict[(type, key)] = coll;
                 bin[key] = coll;

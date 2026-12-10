@@ -17,6 +17,9 @@ namespace CardStock.CardEngine
         private HashSet<int>? knownIds;
         private IEnumerable<object>? boxedView;
 
+        // to avoid weird virtuality
+        private CardCollection? tracked;
+
         public CardCollection(CCType type, CardSource source) : this(type, source, new List<int>(4))
         {
         }
@@ -30,7 +33,31 @@ namespace CardStock.CardEngine
 
         public int Count => ids.Count;
 
-        public List<int> Ids => ids;
+        public IReadOnlyList<int> Ids => ids;
+
+        internal void Track()
+        {
+            if (type != CCType.VIRTUAL && type != CCType.MEMORY)
+            {
+                tracked = this;
+            }
+        }
+
+        private void Place(int uid)
+        {
+            if (tracked is not null)
+            {
+                source.SetLocation(uid, tracked);
+            }
+        }
+
+        private void Unplace(int uid)
+        {
+            if (tracked is not null)
+            {
+                source.ClearLocation(uid, tracked);
+            }
+        }
 
         public CardView AllCards() => new(source, ids);
 
@@ -39,6 +66,16 @@ namespace CardStock.CardEngine
         public void Add(Card c)
         {
             ids.Add(c.uid);
+            Place(c.uid);
+        }
+
+        public void AddRange(IReadOnlyList<int> uids)
+        {
+            ids.AddRange(uids);
+            for (int i = 0; i < uids.Count; i++)
+            {
+                Place(uids[i]);
+            }
         }
 
         public void AddKnown(Card c)
@@ -97,15 +134,21 @@ namespace CardStock.CardEngine
         public void Add(Card c, int idx)
         {
             ids.Insert(idx, c.uid);
+            Place(c.uid);
         }
 
         public void AddBottom(Card c)
         {
             ids.Insert(0, c.uid);
+            Place(c.uid);
         }
 
         public void Clear()
         {
+            for (int i = 0; i < ids.Count; i++)
+            {
+                Unplace(ids[i]);
+            }
             ids.Clear();
         }
 
@@ -128,25 +171,30 @@ namespace CardStock.CardEngine
             int last = ids.Count - 1;
             int uid = ids[last];
             ids.RemoveAt(last);
+            Unplace(uid);
             return source[uid];
         }
 
         public void Remove(Card c)
         {
-            ids.Remove(c.uid);
+            if (ids.Remove(c.uid))
+            {
+                Unplace(c.uid);
+            }
         }
 
         public Card RemoveAt(int idx)
         {
             int uid = ids[idx];
             ids.RemoveAt(idx);
+            Unplace(uid);
             return source[uid];
         }
 
         public void SetIds(List<int> newIds)
         {
-            ids.Clear();
-            ids.AddRange(newIds);
+            Clear();
+            AddRange(newIds);
         }
 
         public void SetName(string name)
@@ -158,6 +206,7 @@ namespace CardStock.CardEngine
             {
                 name = name,
                 owner = owner,
+                tracked = tracked,
             };
         }
 

@@ -178,16 +178,7 @@ namespace CardStock.CardEngine
                 {
                     var tempCollection = tempowners[owner.id].cardBins[collection.type, collection.name];
 
-                    var ids = collection.Ids;
-                    tempCollection.Ids.AddRange(ids);
-
-                    if (collection.type != CCType.MEMORY)
-                    {
-                        for (int i = 0; i < ids.Count; i++)
-                        {
-                            tempSource[ids[i]].Owner = tempCollection;
-                        }
-                    }
+                    tempCollection.AddRange(collection.Ids);
                 }
             }
         }
@@ -226,7 +217,6 @@ namespace CardStock.CardEngine
                             
                             if (collection.type != CCType.MEMORY)
                             {
-                                toAdd.Owner = tempCollection;
                                 free[card.back].Remove(card.id);
                             }
                         }
@@ -246,7 +236,6 @@ namespace CardStock.CardEngine
                                 var toAdd = tempSource[uid];
                                 tempCollection.Add(toAdd);
 
-                                toAdd.Owner = tempCollection;
                                 free[toAdd.back].Remove(toAdd.id);
 
                                 //Console.WriteLine("Cloned Known Collection:" + tempCollection);
@@ -302,7 +291,6 @@ namespace CardStock.CardEngine
                             var toAdd = tempSource[deckUids[type][cardsLeft[type].Current]];
                             cardsLeft[type].MoveNext();
                             tempCollection.Add(toAdd);
-                            toAdd.Owner = tempCollection;
                         }
 
                         Debug.WriteLine("Reconstructed Collection:" + tempCollection);
@@ -371,10 +359,7 @@ namespace CardStock.CardEngine
                     tempSource[name] = [];
                 }
                 // dont forget to inc uid!
-                var newCard = new Card(combo.Flatten(), tempSource[name].Count, name, nextCardUid++)
-                {
-                    Owner = loc
-                };
+                var newCard = new Card(combo.Flatten(), tempSource[name].Count, name, nextCardUid++);
                 // use the name to determine which sourceDeck to add
                 tempSource[name].Add(newCard);
                 cardSource.Register(newCard);

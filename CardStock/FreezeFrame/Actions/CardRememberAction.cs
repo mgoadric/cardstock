@@ -19,7 +19,7 @@ namespace CardStock.FreezeFrame.Actions
         public override Dictionary<string, object> Execute(bool inChoice = false)
         {
             var cardToCopy = startLocation.Get();
-            var owner = cardToCopy.Owner;
+            var owner = startLocation.source.LocationOf(cardToCopy);
 
             var data = new Dictionary<string, object>();
             if (script is not null)
@@ -40,7 +40,7 @@ namespace CardStock.FreezeFrame.Actions
             endLocation.Add(cardToCopy);
             if (!inChoice)
             {
-                script?.AddToMovementFile(cardToCopy.Owner, endLocation.cardList);
+                script?.AddToMovementFile(owner, endLocation.cardList);
             }
             return data;
         }

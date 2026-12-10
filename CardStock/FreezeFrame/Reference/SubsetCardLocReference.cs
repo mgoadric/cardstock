@@ -31,6 +31,7 @@ public sealed class SubsetCardLocReference : CardLocReference
 
     public CardCollection cardList => _root._cardList ??= new CardCollection(CCType.VIRTUAL, _source, GetIds());
     public CCType type => CCType.VIRTUAL;
+    public CardSource source => _source;
     public CardLocTypes locIdentifier { get; set; } = CardLocTypes.UNDEFINED;
     public int locid { get; set; }
 
@@ -140,7 +141,7 @@ public sealed class SubsetCardLocReference : CardLocReference
     public Card Remove()
     {
         Card card = SimpleRemove();
-        card.Owner.Remove(card);
+        _source.LocationOf(card).Remove(card);
 
         return card;
     }

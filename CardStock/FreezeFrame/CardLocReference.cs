@@ -10,6 +10,8 @@ public enum CardLocTypes
 public interface CardLocReference
 {
     CardCollection cardList { get; }
+    // source of all cards
+    CardSource source { get; }
     // public type, to allow virtual to say its virtual without collection
     CCType type { get; }
     CardLocTypes locIdentifier { get; }

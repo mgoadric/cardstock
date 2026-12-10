@@ -8,7 +8,6 @@ namespace CardStock.CardEngine
     {
 
         private readonly Dictionary<string, string> cardAtts = atts;
-        public CardCollection Owner { get; set; }
         public readonly int id = id;
         // unique identifier, dont use for anything.
         public readonly int uid = uid;

@@ -7,6 +7,7 @@ public class BaseCardLocReference : CardLocReference
 {
     public required CardCollection cardList { get; init; }
     public CCType type => cardList.type;
+    public CardSource source => cardList.source;
     // Can't remember why we need the default -1 here...
     public CardLocTypes locIdentifier { get; set; } = CardLocTypes.UNDEFINED;
     public int locid { get; set; }
@@ -108,7 +109,7 @@ public class BaseCardLocReference : CardLocReference
         if (cardList.type == CCType.VIRTUAL)
         {
             Debug.WriteLine("Removing from Virtual...");
-            card.Owner.Remove(card); // where was it removed from? How do we save this for undo?
+            source.LocationOf(card).Remove(card); // where was it removed from? How do we save this for undo?
         }
     }
 

@@ -65,7 +65,7 @@ namespace CardStock.FreezeFrame.Actions
                 ["action"] = prefix
             };
             startCard = startLocation.Get();
-            startOwner = startCard.Owner;
+            startOwner = startLocation.source.LocationOf(startCard);
             startIdx = startOwner.IndexOf(startCard);
             var first = new Dictionary<string, object>();
             if (!inChoice)
@@ -75,8 +75,8 @@ namespace CardStock.FreezeFrame.Actions
             first["location"] = startOwner.ToJSON();
             first["index"] = startIdx;
             data["first"] = first;
-            endCard = startLocation.Get();
-            endOwner = endCard.Owner;
+            endCard = endLocation.Get();
+            endOwner = endLocation.source.LocationOf(endCard);
             endIdx = endOwner.IndexOf(endCard);
 
             var second = new Dictionary<string, object>();
@@ -93,10 +93,6 @@ namespace CardStock.FreezeFrame.Actions
             endCard = endLocation.Remove();
             startLocation.Add(endCard);
             endLocation.Add(startCard);
-            startOwner = startCard.Owner;
-            endOwner = endCard.Owner;
-            startCard.Owner = endOwner;
-            endCard.Owner = startOwner;
             if (actuallocStart)
             {
                 startOwner.Add(endCard);
@@ -171,8 +167,6 @@ namespace CardStock.FreezeFrame.Actions
                 endLocation.Remove();
                 startLocation.Add(startCard);
                 endLocation.Add(endCard);
-                startCard.Owner = startOwner;
-                endCard.Owner = endOwner;
                 if (actuallocStart)
                 {
                     startOwner.Add(startCard, startIdx);

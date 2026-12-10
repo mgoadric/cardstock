@@ -51,7 +51,7 @@ namespace CardStock.FreezeFrame.Actions
         public override Dictionary<string, object> Execute(bool inChoice = false)
         {
             cardToMove = startLocation.Get();
-            owner = cardToMove.Owner;
+            owner = startLocation.source.LocationOf(cardToMove);
             ownerIndex = owner.IndexOf(cardToMove);
 
             var data = Empty;
@@ -79,9 +79,7 @@ namespace CardStock.FreezeFrame.Actions
             }
 
             cardToMove = startLocation.Remove();
-            owner = cardToMove.Owner;
             endLocation.Add(cardToMove);
-            cardToMove.Owner = endLocation.cardList;
 
             Debug.WriteLine("Moved Card '" + cardToMove + " to " + endLocation);
 
@@ -145,7 +143,6 @@ namespace CardStock.FreezeFrame.Actions
                 {
                     owner.Add(cardToMove, ownerIndex);
                 }
-                cardToMove.Owner = owner;
             }
             else
             {

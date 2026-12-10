@@ -11,6 +11,6 @@ public class CardOwnerNode(CardLocNode location) : PlayerNode
     {
         var loc = _location.CardLoc(context);
 
-        return (Player)loc.Get().Owner.owner.owner;
+        return (Player)loc.source.LocationOf(loc.Get()).owner.owner;
     }
 }

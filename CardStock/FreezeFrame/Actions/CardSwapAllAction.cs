@@ -66,7 +66,6 @@ namespace CardStock.FreezeFrame.Actions
                     foreach (var card in endLocation.AllCards())
                     {
                         startLocation.cardList.Add(card);
-                        card.Owner = startLocation.cardList;
                         if (!inChoice)
                         {
                             script?.AddToMovementFile(endLocation.cardList, startLocation.cardList);
@@ -77,7 +76,6 @@ namespace CardStock.FreezeFrame.Actions
                     foreach (var card in temp)
                     {
                         endLocation.cardList.Add(card);
-                        card.Owner = endLocation.cardList;
                         if (!inChoice)
                         {
                             script?.AddToMovementFile(startLocation.cardList, endLocation.cardList);
@@ -163,13 +161,11 @@ namespace CardStock.FreezeFrame.Actions
                 foreach (var card in endLocation.AllCards())
                 {
                     startLocation.cardList.Add(card);
-                    card.Owner = startLocation.cardList;
                 }
                 endLocation.cardList.Clear();
                 foreach (var card in temp)
                 {
                     endLocation.cardList.Add(card);
-                    card.Owner = endLocation.cardList;
                 }
             }
             else
